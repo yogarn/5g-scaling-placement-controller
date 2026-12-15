@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.venv-export/
+# output of new runs; the published thesis data is in dataset/
+results/
+.private/
+archives/
+
+# Generated pedestrian model binaries; reproduce with export_model.py.
+apps/pedestrian-detection/models/*.pt
+apps/pedestrian-detection/models/*.onnx
+
+# Compiled Go controller binary; reproduce with `cd placement && go build ./cmd/placement-controller`.
+placement/placement-controller
+
+
+# Personal study notes, not for the public repo.
+notes/

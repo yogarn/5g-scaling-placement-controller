@@ -1,0 +1,10 @@
+schema = 1
+id = "analysis-table"
+name = "Analysis tables"
+version = "0.1.0"
+description = "Shows the output of the thesis analysis scripts as native tables."
+host = "host.luau"
+
+[[lenses]]
+id = "tables"
+match = ["python3 *analysis/*", "python *analysis/*", "bash *analysis/run_all.sh*"]

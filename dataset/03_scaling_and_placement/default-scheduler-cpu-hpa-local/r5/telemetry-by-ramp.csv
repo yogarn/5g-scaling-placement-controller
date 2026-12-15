@@ -1,0 +1,8 @@
+phase,prometheus_samples,window_attempts_mean,window_unassociated_max,gnb1_window_attempts_mean,gnb2_window_attempts_mean,gnb3_window_attempts_mean,p90_seconds_last,scrape_down_samples
+phase_01,24,193.875,0.0,64.625,64.625,64.625,0.0765501819550991,0
+phase_02,24,532.625,3.0,75.0,382.25,75.0,0.07488297880627215,0
+phase_03,24,902.5,0.0,75.0,752.5,75.0,10.0,0
+phase_04,24,1451.0,0.0,75.0,1301.0,75.0,10.0,0
+phase_05,24,1755.0,1.0,75.0,1604.875,75.0,10.0,0
+phase_06,24,1023.5,3.0,75.0,589.25,358.875,10.0,0
+phase_07,24,333.625,0.0,75.0,131.75,126.875,0.07633267901837826,0

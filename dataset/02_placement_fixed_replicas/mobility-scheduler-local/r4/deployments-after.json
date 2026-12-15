@@ -1,0 +1,5717 @@
+{
+ "apiVersion": "v1",
+ "items": [
+  {
+   "apiVersion": "apps/v1",
+   "kind": "Deployment",
+   "metadata": {
+    "annotations": {
+     "deployment.kubernetes.io/revision": "1",
+     "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"mec-envoy-gnb-1\",\"namespace\":\"services\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"mec-envoy-gnb-1\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"mec-envoy-gnb-1\",\"mec-component\":\"envoy-ingress\",\"mec-site\":\"gnb-1\"}},\"spec\":{\"containers\":[{\"args\":[\"-c\",\"/etc/envoy/envoy.yaml\",\"--service-node\",\"envoy-gnb-1\",\"--service-cluster\",\"mec-inference-ingress\"],\"image\":\"envoyproxy/envoy:v1.31-latest\",\"imagePullPolicy\":\"IfNotPresent\",\"livenessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"admin\"}},\"name\":\"envoy\",\"ports\":[{\"containerPort\":8080,\"name\":\"http\"},{\"containerPort\":9901,\"name\":\"admin\"}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"admin\"}},\"resources\":{\"limits\":{\"cpu\":\"500m\",\"memory\":\"1Gi\"},\"requests\":{\"cpu\":\"100m\",\"memory\":\"128Mi\"}},\"volumeMounts\":[{\"mountPath\":\"/etc/envoy\",\"name\":\"config\",\"readOnly\":true}]}],\"nodeSelector\":{\"kubernetes.io/hostname\":\"gnb1\"},\"volumes\":[{\"configMap\":{\"name\":\"mec-envoy-gnb-1-config\"},\"name\":\"config\"}]}}}}\n"
+    },
+    "creationTimestamp": "2026-11-29T08:27:44Z",
+    "generation": 1,
+    "name": "mec-envoy-gnb-1",
+    "namespace": "services",
+    "resourceVersion": "11290017",
+    "uid": "5a166af1-5835-4dcf-8dae-a8641b3de582"
+   },
+   "spec": {
+    "progressDeadlineSeconds": 600,
+    "replicas": 1,
+    "revisionHistoryLimit": 10,
+    "selector": {
+     "matchLabels": {
+      "app": "mec-envoy-gnb-1"
+     }
+    },
+    "strategy": {
+     "rollingUpdate": {
+      "maxSurge": "25%",
+      "maxUnavailable": "25%"
+     },
+     "type": "RollingUpdate"
+    },
+    "template": {
+     "metadata": {
+      "labels": {
+       "app": "mec-envoy-gnb-1",
+       "mec-component": "envoy-ingress",
+       "mec-site": "gnb-1"
+      }
+     },
+     "spec": {
+      "containers": [
+       {
+        "args": [
+         "-c",
+         "/etc/envoy/envoy.yaml",
+         "--service-node",
+         "envoy-gnb-1",
+         "--service-cluster",
+         "mec-inference-ingress"
+        ],
+        "image": "envoyproxy/envoy:v1.31-latest",
+        "imagePullPolicy": "IfNotPresent",
+        "livenessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "admin",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "name": "envoy",
+        "ports": [
+         {
+          "containerPort": 8080,
+          "name": "http",
+          "protocol": "TCP"
+         },
+         {
+          "containerPort": 9901,
+          "name": "admin",
+          "protocol": "TCP"
+         }
+        ],
+        "readinessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "admin",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "resources": {
+         "limits": {
+          "cpu": "500m",
+          "memory": "1Gi"
+         },
+         "requests": {
+          "cpu": "100m",
+          "memory": "128Mi"
+         }
+        },
+        "terminationMessagePath": "/dev/termination-log",
+        "terminationMessagePolicy": "File",
+        "volumeMounts": [
+         {
+          "mountPath": "/etc/envoy",
+          "name": "config",
+          "readOnly": true
+         }
+        ]
+       }
+      ],
+      "dnsPolicy": "ClusterFirst",
+      "nodeSelector": {
+       "kubernetes.io/hostname": "gnb1"
+      },
+      "restartPolicy": "Always",
+      "schedulerName": "default-scheduler",
+      "securityContext": {},
+      "terminationGracePeriodSeconds": 30,
+      "volumes": [
+       {
+        "configMap": {
+         "defaultMode": 420,
+         "name": "mec-envoy-gnb-1-config"
+        },
+        "name": "config"
+       }
+      ]
+     }
+    }
+   },
+   "status": {
+    "availableReplicas": 1,
+    "conditions": [
+     {
+      "lastTransitionTime": "2026-11-29T08:27:45Z",
+      "lastUpdateTime": "2026-11-29T08:27:45Z",
+      "message": "Deployment has minimum availability.",
+      "reason": "MinimumReplicasAvailable",
+      "status": "True",
+      "type": "Available"
+     },
+     {
+      "lastTransitionTime": "2026-11-29T08:27:44Z",
+      "lastUpdateTime": "2026-11-29T08:27:45Z",
+      "message": "ReplicaSet \"mec-envoy-gnb-1-6bd768cb5c\" has successfully progressed.",
+      "reason": "NewReplicaSetAvailable",
+      "status": "True",
+      "type": "Progressing"
+     }
+    ],
+    "observedGeneration": 1,
+    "readyReplicas": 1,
+    "replicas": 1,
+    "terminatingReplicas": 0,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "apiVersion": "apps/v1",
+   "kind": "Deployment",
+   "metadata": {
+    "annotations": {
+     "deployment.kubernetes.io/revision": "1",
+     "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"mec-envoy-gnb-2\",\"namespace\":\"services\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"mec-envoy-gnb-2\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"mec-envoy-gnb-2\",\"mec-component\":\"envoy-ingress\",\"mec-site\":\"gnb-2\"}},\"spec\":{\"containers\":[{\"args\":[\"-c\",\"/etc/envoy/envoy.yaml\",\"--service-node\",\"envoy-gnb-2\",\"--service-cluster\",\"mec-inference-ingress\"],\"image\":\"envoyproxy/envoy:v1.31-latest\",\"imagePullPolicy\":\"IfNotPresent\",\"livenessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"admin\"}},\"name\":\"envoy\",\"ports\":[{\"containerPort\":8080,\"name\":\"http\"},{\"containerPort\":9901,\"name\":\"admin\"}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"admin\"}},\"resources\":{\"limits\":{\"cpu\":\"500m\",\"memory\":\"1Gi\"},\"requests\":{\"cpu\":\"100m\",\"memory\":\"128Mi\"}},\"volumeMounts\":[{\"mountPath\":\"/etc/envoy\",\"name\":\"config\",\"readOnly\":true}]}],\"nodeSelector\":{\"kubernetes.io/hostname\":\"gnb-2\"},\"volumes\":[{\"configMap\":{\"name\":\"mec-envoy-gnb-2-config\"},\"name\":\"config\"}]}}}}\n"
+    },
+    "creationTimestamp": "2026-11-29T08:27:44Z",
+    "generation": 1,
+    "name": "mec-envoy-gnb-2",
+    "namespace": "services",
+    "resourceVersion": "12637789",
+    "uid": "09f2d915-19b3-4949-8dff-26d142291ceb"
+   },
+   "spec": {
+    "progressDeadlineSeconds": 600,
+    "replicas": 1,
+    "revisionHistoryLimit": 10,
+    "selector": {
+     "matchLabels": {
+      "app": "mec-envoy-gnb-2"
+     }
+    },
+    "strategy": {
+     "rollingUpdate": {
+      "maxSurge": "25%",
+      "maxUnavailable": "25%"
+     },
+     "type": "RollingUpdate"
+    },
+    "template": {
+     "metadata": {
+      "labels": {
+       "app": "mec-envoy-gnb-2",
+       "mec-component": "envoy-ingress",
+       "mec-site": "gnb-2"
+      }
+     },
+     "spec": {
+      "containers": [
+       {
+        "args": [
+         "-c",
+         "/etc/envoy/envoy.yaml",
+         "--service-node",
+         "envoy-gnb-2",
+         "--service-cluster",
+         "mec-inference-ingress"
+        ],
+        "image": "envoyproxy/envoy:v1.31-latest",
+        "imagePullPolicy": "IfNotPresent",
+        "livenessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "admin",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "name": "envoy",
+        "ports": [
+         {
+          "containerPort": 8080,
+          "name": "http",
+          "protocol": "TCP"
+         },
+         {
+          "containerPort": 9901,
+          "name": "admin",
+          "protocol": "TCP"
+         }
+        ],
+        "readinessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "admin",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "resources": {
+         "limits": {
+          "cpu": "500m",
+          "memory": "1Gi"
+         },
+         "requests": {
+          "cpu": "100m",
+          "memory": "128Mi"
+         }
+        },
+        "terminationMessagePath": "/dev/termination-log",
+        "terminationMessagePolicy": "File",
+        "volumeMounts": [
+         {
+          "mountPath": "/etc/envoy",
+          "name": "config",
+          "readOnly": true
+         }
+        ]
+       }
+      ],
+      "dnsPolicy": "ClusterFirst",
+      "nodeSelector": {
+       "kubernetes.io/hostname": "gnb-2"
+      },
+      "restartPolicy": "Always",
+      "schedulerName": "default-scheduler",
+      "securityContext": {},
+      "terminationGracePeriodSeconds": 30,
+      "volumes": [
+       {
+        "configMap": {
+         "defaultMode": 420,
+         "name": "mec-envoy-gnb-2-config"
+        },
+        "name": "config"
+       }
+      ]
+     }
+    }
+   },
+   "status": {
+    "availableReplicas": 1,
+    "conditions": [
+     {
+      "lastTransitionTime": "2026-11-29T08:27:44Z",
+      "lastUpdateTime": "2026-11-29T08:27:46Z",
+      "message": "ReplicaSet \"mec-envoy-gnb-2-5c6bd699f\" has successfully progressed.",
+      "reason": "NewReplicaSetAvailable",
+      "status": "True",
+      "type": "Progressing"
+     },
+     {
+      "lastTransitionTime": "2026-12-11T08:00:02Z",
+      "lastUpdateTime": "2026-12-11T08:00:02Z",
+      "message": "Deployment has minimum availability.",
+      "reason": "MinimumReplicasAvailable",
+      "status": "True",
+      "type": "Available"
+     }
+    ],
+    "observedGeneration": 1,
+    "readyReplicas": 1,
+    "replicas": 1,
+    "terminatingReplicas": 0,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "apiVersion": "apps/v1",
+   "kind": "Deployment",
+   "metadata": {
+    "annotations": {
+     "deployment.kubernetes.io/revision": "1",
+     "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"mec-envoy-gnb-3\",\"namespace\":\"services\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"mec-envoy-gnb-3\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"mec-envoy-gnb-3\",\"mec-component\":\"envoy-ingress\",\"mec-site\":\"gnb-3\"}},\"spec\":{\"containers\":[{\"args\":[\"-c\",\"/etc/envoy/envoy.yaml\",\"--service-node\",\"envoy-gnb-3\",\"--service-cluster\",\"mec-inference-ingress\"],\"image\":\"envoyproxy/envoy:v1.31-latest\",\"imagePullPolicy\":\"IfNotPresent\",\"livenessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"admin\"}},\"name\":\"envoy\",\"ports\":[{\"containerPort\":8080,\"name\":\"http\"},{\"containerPort\":9901,\"name\":\"admin\"}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"admin\"}},\"resources\":{\"limits\":{\"cpu\":\"500m\",\"memory\":\"1Gi\"},\"requests\":{\"cpu\":\"100m\",\"memory\":\"128Mi\"}},\"volumeMounts\":[{\"mountPath\":\"/etc/envoy\",\"name\":\"config\",\"readOnly\":true}]}],\"nodeSelector\":{\"kubernetes.io/hostname\":\"gnb-3\"},\"volumes\":[{\"configMap\":{\"name\":\"mec-envoy-gnb-3-config\"},\"name\":\"config\"}]}}}}\n"
+    },
+    "creationTimestamp": "2026-11-29T08:27:44Z",
+    "generation": 1,
+    "name": "mec-envoy-gnb-3",
+    "namespace": "services",
+    "resourceVersion": "12637783",
+    "uid": "e118ae3c-a6e2-45dc-be7d-a521b53c4423"
+   },
+   "spec": {
+    "progressDeadlineSeconds": 600,
+    "replicas": 1,
+    "revisionHistoryLimit": 10,
+    "selector": {
+     "matchLabels": {
+      "app": "mec-envoy-gnb-3"
+     }
+    },
+    "strategy": {
+     "rollingUpdate": {
+      "maxSurge": "25%",
+      "maxUnavailable": "25%"
+     },
+     "type": "RollingUpdate"
+    },
+    "template": {
+     "metadata": {
+      "labels": {
+       "app": "mec-envoy-gnb-3",
+       "mec-component": "envoy-ingress",
+       "mec-site": "gnb-3"
+      }
+     },
+     "spec": {
+      "containers": [
+       {
+        "args": [
+         "-c",
+         "/etc/envoy/envoy.yaml",
+         "--service-node",
+         "envoy-gnb-3",
+         "--service-cluster",
+         "mec-inference-ingress"
+        ],
+        "image": "envoyproxy/envoy:v1.31-latest",
+        "imagePullPolicy": "IfNotPresent",
+        "livenessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "admin",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "name": "envoy",
+        "ports": [
+         {
+          "containerPort": 8080,
+          "name": "http",
+          "protocol": "TCP"
+         },
+         {
+          "containerPort": 9901,
+          "name": "admin",
+          "protocol": "TCP"
+         }
+        ],
+        "readinessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "admin",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "resources": {
+         "limits": {
+          "cpu": "500m",
+          "memory": "1Gi"
+         },
+         "requests": {
+          "cpu": "100m",
+          "memory": "128Mi"
+         }
+        },
+        "terminationMessagePath": "/dev/termination-log",
+        "terminationMessagePolicy": "File",
+        "volumeMounts": [
+         {
+          "mountPath": "/etc/envoy",
+          "name": "config",
+          "readOnly": true
+         }
+        ]
+       }
+      ],
+      "dnsPolicy": "ClusterFirst",
+      "nodeSelector": {
+       "kubernetes.io/hostname": "gnb-3"
+      },
+      "restartPolicy": "Always",
+      "schedulerName": "default-scheduler",
+      "securityContext": {},
+      "terminationGracePeriodSeconds": 30,
+      "volumes": [
+       {
+        "configMap": {
+         "defaultMode": 420,
+         "name": "mec-envoy-gnb-3-config"
+        },
+        "name": "config"
+       }
+      ]
+     }
+    }
+   },
+   "status": {
+    "availableReplicas": 1,
+    "conditions": [
+     {
+      "lastTransitionTime": "2026-11-29T08:27:44Z",
+      "lastUpdateTime": "2026-11-29T08:27:45Z",
+      "message": "ReplicaSet \"mec-envoy-gnb-3-8666cbfd6d\" has successfully progressed.",
+      "reason": "NewReplicaSetAvailable",
+      "status": "True",
+      "type": "Progressing"
+     },
+     {
+      "lastTransitionTime": "2026-12-11T08:00:02Z",
+      "lastUpdateTime": "2026-12-11T08:00:02Z",
+      "message": "Deployment has minimum availability.",
+      "reason": "MinimumReplicasAvailable",
+      "status": "True",
+      "type": "Available"
+     }
+    ],
+    "observedGeneration": 1,
+    "readyReplicas": 1,
+    "replicas": 1,
+    "terminatingReplicas": 0,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "apiVersion": "apps/v1",
+   "kind": "Deployment",
+   "metadata": {
+    "annotations": {
+     "deployment.kubernetes.io/revision": "1",
+     "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"mec-placement-pedestrian-detection\",\"namespace\":\"services\"},\"spec\":{\"replicas\":6,\"selector\":{\"matchLabels\":{\"app\":\"mec-placement-pedestrian-detection\",\"mec-replica\":\"managed\"}},\"template\":{\"metadata\":{\"annotations\":{\"cni.projectcalico.org/ipv4pools\":\"[\\\"mec-campaign-reserved\\\"]\"},\"labels\":{\"app\":\"mec-placement-pedestrian-detection\",\"mec-replica\":\"managed\"}},\"spec\":{\"affinity\":{\"nodeAffinity\":{\"requiredDuringSchedulingIgnoredDuringExecution\":{\"nodeSelectorTerms\":[{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb1\"]}]},{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb-2\"]}]},{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb-3\"]}]}]}}},\"containers\":[{\"env\":[{\"name\":\"HTTP_THREADS\",\"value\":\"5\"},{\"name\":\"ORT_THREADS\",\"value\":\"1\"},{\"name\":\"HEALTH_PORT\",\"value\":\"5001\"},{\"name\":\"POD_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"metadata.name\"}}},{\"name\":\"NODE_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"spec.nodeName\"}}}],\"image\":\"10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269\",\"imagePullPolicy\":\"IfNotPresent\",\"lifecycle\":{\"preStop\":{\"exec\":{\"command\":[\"/bin/sh\",\"-c\",\"sleep 35\"]}}},\"livenessProbe\":{\"httpGet\":{\"path\":\"/health\",\"port\":\"health\"}},\"name\":\"pedestrian-detection\",\"ports\":[{\"containerPort\":5000,\"name\":\"http\"},{\"containerPort\":5001,\"name\":\"health\"}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"health\"}},\"resources\":{\"limits\":{\"cpu\":\"1\",\"memory\":\"512Mi\"},\"requests\":{\"cpu\":\"500m\",\"memory\":\"256Mi\"}},\"startupProbe\":{\"failureThreshold\":60,\"httpGet\":{\"path\":\"/ready\",\"port\":\"health\"},\"periodSeconds\":2}}],\"schedulerName\":\"mec-placement-scheduler\",\"terminationGracePeriodSeconds\":60}}}}\n"
+    },
+    "creationTimestamp": "2026-12-12T07:40:12Z",
+    "generation": 1,
+    "name": "mec-placement-pedestrian-detection",
+    "namespace": "services",
+    "resourceVersion": "12770403",
+    "uid": "8c4adea7-8732-46c0-8832-e5cb3f615b27"
+   },
+   "spec": {
+    "progressDeadlineSeconds": 600,
+    "replicas": 6,
+    "revisionHistoryLimit": 10,
+    "selector": {
+     "matchLabels": {
+      "app": "mec-placement-pedestrian-detection",
+      "mec-replica": "managed"
+     }
+    },
+    "strategy": {
+     "rollingUpdate": {
+      "maxSurge": "25%",
+      "maxUnavailable": "25%"
+     },
+     "type": "RollingUpdate"
+    },
+    "template": {
+     "metadata": {
+      "annotations": {
+       "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]"
+      },
+      "labels": {
+       "app": "mec-placement-pedestrian-detection",
+       "mec-replica": "managed"
+      }
+     },
+     "spec": {
+      "affinity": {
+       "nodeAffinity": {
+        "requiredDuringSchedulingIgnoredDuringExecution": {
+         "nodeSelectorTerms": [
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb1"
+             ]
+            }
+           ]
+          },
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb-2"
+             ]
+            }
+           ]
+          },
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb-3"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       }
+      },
+      "containers": [
+       {
+        "env": [
+         {
+          "name": "HTTP_THREADS",
+          "value": "5"
+         },
+         {
+          "name": "ORT_THREADS",
+          "value": "1"
+         },
+         {
+          "name": "HEALTH_PORT",
+          "value": "5001"
+         },
+         {
+          "name": "POD_NAME",
+          "valueFrom": {
+           "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "metadata.name"
+           }
+          }
+         },
+         {
+          "name": "NODE_NAME",
+          "valueFrom": {
+           "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "spec.nodeName"
+           }
+          }
+         }
+        ],
+        "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+        "imagePullPolicy": "IfNotPresent",
+        "lifecycle": {
+         "preStop": {
+          "exec": {
+           "command": [
+            "/bin/sh",
+            "-c",
+            "sleep 35"
+           ]
+          }
+         }
+        },
+        "livenessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/health",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "name": "pedestrian-detection",
+        "ports": [
+         {
+          "containerPort": 5000,
+          "name": "http",
+          "protocol": "TCP"
+         },
+         {
+          "containerPort": 5001,
+          "name": "health",
+          "protocol": "TCP"
+         }
+        ],
+        "readinessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "resources": {
+         "limits": {
+          "cpu": "1",
+          "memory": "512Mi"
+         },
+         "requests": {
+          "cpu": "500m",
+          "memory": "256Mi"
+         }
+        },
+        "startupProbe": {
+         "failureThreshold": 60,
+         "httpGet": {
+          "path": "/ready",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 2,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "terminationMessagePath": "/dev/termination-log",
+        "terminationMessagePolicy": "File"
+       }
+      ],
+      "dnsPolicy": "ClusterFirst",
+      "restartPolicy": "Always",
+      "schedulerName": "mec-placement-scheduler",
+      "securityContext": {},
+      "terminationGracePeriodSeconds": 60
+     }
+    }
+   },
+   "status": {
+    "availableReplicas": 6,
+    "conditions": [
+     {
+      "lastTransitionTime": "2026-12-12T07:40:16Z",
+      "lastUpdateTime": "2026-12-12T07:40:16Z",
+      "message": "Deployment has minimum availability.",
+      "reason": "MinimumReplicasAvailable",
+      "status": "True",
+      "type": "Available"
+     },
+     {
+      "lastTransitionTime": "2026-12-12T07:40:12Z",
+      "lastUpdateTime": "2026-12-12T07:40:18Z",
+      "message": "ReplicaSet \"mec-placement-pedestrian-detection-65f85b4db5\" has successfully progressed.",
+      "reason": "NewReplicaSetAvailable",
+      "status": "True",
+      "type": "Progressing"
+     }
+    ],
+    "observedGeneration": 1,
+    "readyReplicas": 6,
+    "replicas": 6,
+    "terminatingReplicas": 0,
+    "updatedReplicas": 6
+   }
+  },
+  {
+   "apiVersion": "apps/v1",
+   "kind": "Deployment",
+   "metadata": {
+    "annotations": {
+     "deployment.kubernetes.io/revision": "1",
+     "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"mec-placement-pedestrian-detection-anchor-gnb-1\",\"namespace\":\"services\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"mec-placement-pedestrian-detection\",\"mec-replica\":\"anchor-gnb-1\"}},\"template\":{\"metadata\":{\"annotations\":{\"cni.projectcalico.org/ipv4pools\":\"[\\\"mec-campaign-reserved\\\"]\"},\"labels\":{\"app\":\"mec-placement-pedestrian-detection\",\"mec-replica\":\"anchor-gnb-1\"}},\"spec\":{\"affinity\":{\"nodeAffinity\":{\"requiredDuringSchedulingIgnoredDuringExecution\":{\"nodeSelectorTerms\":[{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb1\"]}]},{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb-2\"]}]},{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb-3\"]}]}]}}},\"containers\":[{\"env\":[{\"name\":\"HTTP_THREADS\",\"value\":\"5\"},{\"name\":\"ORT_THREADS\",\"value\":\"1\"},{\"name\":\"HEALTH_PORT\",\"value\":\"5001\"},{\"name\":\"POD_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"metadata.name\"}}},{\"name\":\"NODE_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"spec.nodeName\"}}}],\"image\":\"10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269\",\"imagePullPolicy\":\"IfNotPresent\",\"lifecycle\":{\"preStop\":{\"exec\":{\"command\":[\"/bin/sh\",\"-c\",\"sleep 35\"]}}},\"livenessProbe\":{\"httpGet\":{\"path\":\"/health\",\"port\":\"health\"}},\"name\":\"pedestrian-detection\",\"ports\":[{\"containerPort\":5000,\"name\":\"http\"},{\"containerPort\":5001,\"name\":\"health\"}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"health\"}},\"resources\":{\"limits\":{\"cpu\":\"1\",\"memory\":\"512Mi\"},\"requests\":{\"cpu\":\"500m\",\"memory\":\"256Mi\"}},\"startupProbe\":{\"failureThreshold\":60,\"httpGet\":{\"path\":\"/ready\",\"port\":\"health\"},\"periodSeconds\":2}}],\"nodeSelector\":{\"kubernetes.io/hostname\":\"gnb1\"},\"schedulerName\":\"default-scheduler\",\"terminationGracePeriodSeconds\":60}}}}\n"
+    },
+    "creationTimestamp": "2026-12-12T07:40:08Z",
+    "generation": 1,
+    "name": "mec-placement-pedestrian-detection-anchor-gnb-1",
+    "namespace": "services",
+    "resourceVersion": "12768861",
+    "uid": "f4f78faa-b429-4fdc-9451-bbf476930116"
+   },
+   "spec": {
+    "progressDeadlineSeconds": 600,
+    "replicas": 1,
+    "revisionHistoryLimit": 10,
+    "selector": {
+     "matchLabels": {
+      "app": "mec-placement-pedestrian-detection",
+      "mec-replica": "anchor-gnb-1"
+     }
+    },
+    "strategy": {
+     "rollingUpdate": {
+      "maxSurge": "25%",
+      "maxUnavailable": "25%"
+     },
+     "type": "RollingUpdate"
+    },
+    "template": {
+     "metadata": {
+      "annotations": {
+       "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]"
+      },
+      "labels": {
+       "app": "mec-placement-pedestrian-detection",
+       "mec-replica": "anchor-gnb-1"
+      }
+     },
+     "spec": {
+      "affinity": {
+       "nodeAffinity": {
+        "requiredDuringSchedulingIgnoredDuringExecution": {
+         "nodeSelectorTerms": [
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb1"
+             ]
+            }
+           ]
+          },
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb-2"
+             ]
+            }
+           ]
+          },
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb-3"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       }
+      },
+      "containers": [
+       {
+        "env": [
+         {
+          "name": "HTTP_THREADS",
+          "value": "5"
+         },
+         {
+          "name": "ORT_THREADS",
+          "value": "1"
+         },
+         {
+          "name": "HEALTH_PORT",
+          "value": "5001"
+         },
+         {
+          "name": "POD_NAME",
+          "valueFrom": {
+           "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "metadata.name"
+           }
+          }
+         },
+         {
+          "name": "NODE_NAME",
+          "valueFrom": {
+           "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "spec.nodeName"
+           }
+          }
+         }
+        ],
+        "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+        "imagePullPolicy": "IfNotPresent",
+        "lifecycle": {
+         "preStop": {
+          "exec": {
+           "command": [
+            "/bin/sh",
+            "-c",
+            "sleep 35"
+           ]
+          }
+         }
+        },
+        "livenessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/health",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "name": "pedestrian-detection",
+        "ports": [
+         {
+          "containerPort": 5000,
+          "name": "http",
+          "protocol": "TCP"
+         },
+         {
+          "containerPort": 5001,
+          "name": "health",
+          "protocol": "TCP"
+         }
+        ],
+        "readinessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "resources": {
+         "limits": {
+          "cpu": "1",
+          "memory": "512Mi"
+         },
+         "requests": {
+          "cpu": "500m",
+          "memory": "256Mi"
+         }
+        },
+        "startupProbe": {
+         "failureThreshold": 60,
+         "httpGet": {
+          "path": "/ready",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 2,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "terminationMessagePath": "/dev/termination-log",
+        "terminationMessagePolicy": "File"
+       }
+      ],
+      "dnsPolicy": "ClusterFirst",
+      "nodeSelector": {
+       "kubernetes.io/hostname": "gnb1"
+      },
+      "restartPolicy": "Always",
+      "schedulerName": "default-scheduler",
+      "securityContext": {},
+      "terminationGracePeriodSeconds": 60
+     }
+    }
+   },
+   "status": {
+    "availableReplicas": 1,
+    "conditions": [
+     {
+      "lastTransitionTime": "2026-12-12T07:40:12Z",
+      "lastUpdateTime": "2026-12-12T07:40:12Z",
+      "message": "Deployment has minimum availability.",
+      "reason": "MinimumReplicasAvailable",
+      "status": "True",
+      "type": "Available"
+     },
+     {
+      "lastTransitionTime": "2026-12-12T07:40:08Z",
+      "lastUpdateTime": "2026-12-12T07:40:12Z",
+      "message": "ReplicaSet \"mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7d\" has successfully progressed.",
+      "reason": "NewReplicaSetAvailable",
+      "status": "True",
+      "type": "Progressing"
+     }
+    ],
+    "observedGeneration": 1,
+    "readyReplicas": 1,
+    "replicas": 1,
+    "terminatingReplicas": 0,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "apiVersion": "apps/v1",
+   "kind": "Deployment",
+   "metadata": {
+    "annotations": {
+     "deployment.kubernetes.io/revision": "1",
+     "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"mec-placement-pedestrian-detection-anchor-gnb-2\",\"namespace\":\"services\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"mec-placement-pedestrian-detection\",\"mec-replica\":\"anchor-gnb-2\"}},\"template\":{\"metadata\":{\"annotations\":{\"cni.projectcalico.org/ipv4pools\":\"[\\\"mec-campaign-reserved\\\"]\"},\"labels\":{\"app\":\"mec-placement-pedestrian-detection\",\"mec-replica\":\"anchor-gnb-2\"}},\"spec\":{\"affinity\":{\"nodeAffinity\":{\"requiredDuringSchedulingIgnoredDuringExecution\":{\"nodeSelectorTerms\":[{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb1\"]}]},{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb-2\"]}]},{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb-3\"]}]}]}}},\"containers\":[{\"env\":[{\"name\":\"HTTP_THREADS\",\"value\":\"5\"},{\"name\":\"ORT_THREADS\",\"value\":\"1\"},{\"name\":\"HEALTH_PORT\",\"value\":\"5001\"},{\"name\":\"POD_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"metadata.name\"}}},{\"name\":\"NODE_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"spec.nodeName\"}}}],\"image\":\"10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269\",\"imagePullPolicy\":\"IfNotPresent\",\"lifecycle\":{\"preStop\":{\"exec\":{\"command\":[\"/bin/sh\",\"-c\",\"sleep 35\"]}}},\"livenessProbe\":{\"httpGet\":{\"path\":\"/health\",\"port\":\"health\"}},\"name\":\"pedestrian-detection\",\"ports\":[{\"containerPort\":5000,\"name\":\"http\"},{\"containerPort\":5001,\"name\":\"health\"}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"health\"}},\"resources\":{\"limits\":{\"cpu\":\"1\",\"memory\":\"512Mi\"},\"requests\":{\"cpu\":\"500m\",\"memory\":\"256Mi\"}},\"startupProbe\":{\"failureThreshold\":60,\"httpGet\":{\"path\":\"/ready\",\"port\":\"health\"},\"periodSeconds\":2}}],\"nodeSelector\":{\"kubernetes.io/hostname\":\"gnb-2\"},\"schedulerName\":\"default-scheduler\",\"terminationGracePeriodSeconds\":60}}}}\n"
+    },
+    "creationTimestamp": "2026-12-12T07:40:08Z",
+    "generation": 1,
+    "name": "mec-placement-pedestrian-detection-anchor-gnb-2",
+    "namespace": "services",
+    "resourceVersion": "12768865",
+    "uid": "57ff9471-5987-4163-a4cf-7e025712ac1c"
+   },
+   "spec": {
+    "progressDeadlineSeconds": 600,
+    "replicas": 1,
+    "revisionHistoryLimit": 10,
+    "selector": {
+     "matchLabels": {
+      "app": "mec-placement-pedestrian-detection",
+      "mec-replica": "anchor-gnb-2"
+     }
+    },
+    "strategy": {
+     "rollingUpdate": {
+      "maxSurge": "25%",
+      "maxUnavailable": "25%"
+     },
+     "type": "RollingUpdate"
+    },
+    "template": {
+     "metadata": {
+      "annotations": {
+       "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]"
+      },
+      "labels": {
+       "app": "mec-placement-pedestrian-detection",
+       "mec-replica": "anchor-gnb-2"
+      }
+     },
+     "spec": {
+      "affinity": {
+       "nodeAffinity": {
+        "requiredDuringSchedulingIgnoredDuringExecution": {
+         "nodeSelectorTerms": [
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb1"
+             ]
+            }
+           ]
+          },
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb-2"
+             ]
+            }
+           ]
+          },
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb-3"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       }
+      },
+      "containers": [
+       {
+        "env": [
+         {
+          "name": "HTTP_THREADS",
+          "value": "5"
+         },
+         {
+          "name": "ORT_THREADS",
+          "value": "1"
+         },
+         {
+          "name": "HEALTH_PORT",
+          "value": "5001"
+         },
+         {
+          "name": "POD_NAME",
+          "valueFrom": {
+           "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "metadata.name"
+           }
+          }
+         },
+         {
+          "name": "NODE_NAME",
+          "valueFrom": {
+           "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "spec.nodeName"
+           }
+          }
+         }
+        ],
+        "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+        "imagePullPolicy": "IfNotPresent",
+        "lifecycle": {
+         "preStop": {
+          "exec": {
+           "command": [
+            "/bin/sh",
+            "-c",
+            "sleep 35"
+           ]
+          }
+         }
+        },
+        "livenessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/health",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "name": "pedestrian-detection",
+        "ports": [
+         {
+          "containerPort": 5000,
+          "name": "http",
+          "protocol": "TCP"
+         },
+         {
+          "containerPort": 5001,
+          "name": "health",
+          "protocol": "TCP"
+         }
+        ],
+        "readinessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "resources": {
+         "limits": {
+          "cpu": "1",
+          "memory": "512Mi"
+         },
+         "requests": {
+          "cpu": "500m",
+          "memory": "256Mi"
+         }
+        },
+        "startupProbe": {
+         "failureThreshold": 60,
+         "httpGet": {
+          "path": "/ready",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 2,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "terminationMessagePath": "/dev/termination-log",
+        "terminationMessagePolicy": "File"
+       }
+      ],
+      "dnsPolicy": "ClusterFirst",
+      "nodeSelector": {
+       "kubernetes.io/hostname": "gnb-2"
+      },
+      "restartPolicy": "Always",
+      "schedulerName": "default-scheduler",
+      "securityContext": {},
+      "terminationGracePeriodSeconds": 60
+     }
+    }
+   },
+   "status": {
+    "availableReplicas": 1,
+    "conditions": [
+     {
+      "lastTransitionTime": "2026-12-12T07:40:12Z",
+      "lastUpdateTime": "2026-12-12T07:40:12Z",
+      "message": "Deployment has minimum availability.",
+      "reason": "MinimumReplicasAvailable",
+      "status": "True",
+      "type": "Available"
+     },
+     {
+      "lastTransitionTime": "2026-12-12T07:40:08Z",
+      "lastUpdateTime": "2026-12-12T07:40:12Z",
+      "message": "ReplicaSet \"mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7\" has successfully progressed.",
+      "reason": "NewReplicaSetAvailable",
+      "status": "True",
+      "type": "Progressing"
+     }
+    ],
+    "observedGeneration": 1,
+    "readyReplicas": 1,
+    "replicas": 1,
+    "terminatingReplicas": 0,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "apiVersion": "apps/v1",
+   "kind": "Deployment",
+   "metadata": {
+    "annotations": {
+     "deployment.kubernetes.io/revision": "1",
+     "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"mec-placement-pedestrian-detection-anchor-gnb-3\",\"namespace\":\"services\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"mec-placement-pedestrian-detection\",\"mec-replica\":\"anchor-gnb-3\"}},\"template\":{\"metadata\":{\"annotations\":{\"cni.projectcalico.org/ipv4pools\":\"[\\\"mec-campaign-reserved\\\"]\"},\"labels\":{\"app\":\"mec-placement-pedestrian-detection\",\"mec-replica\":\"anchor-gnb-3\"}},\"spec\":{\"affinity\":{\"nodeAffinity\":{\"requiredDuringSchedulingIgnoredDuringExecution\":{\"nodeSelectorTerms\":[{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb1\"]}]},{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb-2\"]}]},{\"matchFields\":[{\"key\":\"metadata.name\",\"operator\":\"In\",\"values\":[\"gnb-3\"]}]}]}}},\"containers\":[{\"env\":[{\"name\":\"HTTP_THREADS\",\"value\":\"5\"},{\"name\":\"ORT_THREADS\",\"value\":\"1\"},{\"name\":\"HEALTH_PORT\",\"value\":\"5001\"},{\"name\":\"POD_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"metadata.name\"}}},{\"name\":\"NODE_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"spec.nodeName\"}}}],\"image\":\"10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269\",\"imagePullPolicy\":\"IfNotPresent\",\"lifecycle\":{\"preStop\":{\"exec\":{\"command\":[\"/bin/sh\",\"-c\",\"sleep 35\"]}}},\"livenessProbe\":{\"httpGet\":{\"path\":\"/health\",\"port\":\"health\"}},\"name\":\"pedestrian-detection\",\"ports\":[{\"containerPort\":5000,\"name\":\"http\"},{\"containerPort\":5001,\"name\":\"health\"}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"health\"}},\"resources\":{\"limits\":{\"cpu\":\"1\",\"memory\":\"512Mi\"},\"requests\":{\"cpu\":\"500m\",\"memory\":\"256Mi\"}},\"startupProbe\":{\"failureThreshold\":60,\"httpGet\":{\"path\":\"/ready\",\"port\":\"health\"},\"periodSeconds\":2}}],\"nodeSelector\":{\"kubernetes.io/hostname\":\"gnb-3\"},\"schedulerName\":\"default-scheduler\",\"terminationGracePeriodSeconds\":60}}}}\n"
+    },
+    "creationTimestamp": "2026-12-12T07:40:08Z",
+    "generation": 1,
+    "name": "mec-placement-pedestrian-detection-anchor-gnb-3",
+    "namespace": "services",
+    "resourceVersion": "12768868",
+    "uid": "a0d89fea-947e-4728-8f95-78512e2b3c4e"
+   },
+   "spec": {
+    "progressDeadlineSeconds": 600,
+    "replicas": 1,
+    "revisionHistoryLimit": 10,
+    "selector": {
+     "matchLabels": {
+      "app": "mec-placement-pedestrian-detection",
+      "mec-replica": "anchor-gnb-3"
+     }
+    },
+    "strategy": {
+     "rollingUpdate": {
+      "maxSurge": "25%",
+      "maxUnavailable": "25%"
+     },
+     "type": "RollingUpdate"
+    },
+    "template": {
+     "metadata": {
+      "annotations": {
+       "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]"
+      },
+      "labels": {
+       "app": "mec-placement-pedestrian-detection",
+       "mec-replica": "anchor-gnb-3"
+      }
+     },
+     "spec": {
+      "affinity": {
+       "nodeAffinity": {
+        "requiredDuringSchedulingIgnoredDuringExecution": {
+         "nodeSelectorTerms": [
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb1"
+             ]
+            }
+           ]
+          },
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb-2"
+             ]
+            }
+           ]
+          },
+          {
+           "matchFields": [
+            {
+             "key": "metadata.name",
+             "operator": "In",
+             "values": [
+              "gnb-3"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       }
+      },
+      "containers": [
+       {
+        "env": [
+         {
+          "name": "HTTP_THREADS",
+          "value": "5"
+         },
+         {
+          "name": "ORT_THREADS",
+          "value": "1"
+         },
+         {
+          "name": "HEALTH_PORT",
+          "value": "5001"
+         },
+         {
+          "name": "POD_NAME",
+          "valueFrom": {
+           "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "metadata.name"
+           }
+          }
+         },
+         {
+          "name": "NODE_NAME",
+          "valueFrom": {
+           "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "spec.nodeName"
+           }
+          }
+         }
+        ],
+        "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+        "imagePullPolicy": "IfNotPresent",
+        "lifecycle": {
+         "preStop": {
+          "exec": {
+           "command": [
+            "/bin/sh",
+            "-c",
+            "sleep 35"
+           ]
+          }
+         }
+        },
+        "livenessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/health",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "name": "pedestrian-detection",
+        "ports": [
+         {
+          "containerPort": 5000,
+          "name": "http",
+          "protocol": "TCP"
+         },
+         {
+          "containerPort": 5001,
+          "name": "health",
+          "protocol": "TCP"
+         }
+        ],
+        "readinessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "resources": {
+         "limits": {
+          "cpu": "1",
+          "memory": "512Mi"
+         },
+         "requests": {
+          "cpu": "500m",
+          "memory": "256Mi"
+         }
+        },
+        "startupProbe": {
+         "failureThreshold": 60,
+         "httpGet": {
+          "path": "/ready",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 2,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "terminationMessagePath": "/dev/termination-log",
+        "terminationMessagePolicy": "File"
+       }
+      ],
+      "dnsPolicy": "ClusterFirst",
+      "nodeSelector": {
+       "kubernetes.io/hostname": "gnb-3"
+      },
+      "restartPolicy": "Always",
+      "schedulerName": "default-scheduler",
+      "securityContext": {},
+      "terminationGracePeriodSeconds": 60
+     }
+    }
+   },
+   "status": {
+    "availableReplicas": 1,
+    "conditions": [
+     {
+      "lastTransitionTime": "2026-12-12T07:40:12Z",
+      "lastUpdateTime": "2026-12-12T07:40:12Z",
+      "message": "Deployment has minimum availability.",
+      "reason": "MinimumReplicasAvailable",
+      "status": "True",
+      "type": "Available"
+     },
+     {
+      "lastTransitionTime": "2026-12-12T07:40:08Z",
+      "lastUpdateTime": "2026-12-12T07:40:12Z",
+      "message": "ReplicaSet \"mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9c\" has successfully progressed.",
+      "reason": "NewReplicaSetAvailable",
+      "status": "True",
+      "type": "Progressing"
+     }
+    ],
+    "observedGeneration": 1,
+    "readyReplicas": 1,
+    "replicas": 1,
+    "terminatingReplicas": 0,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "apiVersion": "apps/v1",
+   "kind": "Deployment",
+   "metadata": {
+    "annotations": {
+     "deployment.kubernetes.io/revision": "1",
+     "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"mec-placement-pedestrian-detection-core\",\"namespace\":\"services\"},\"spec\":{\"replicas\":3,\"selector\":{\"matchLabels\":{\"app\":\"mec-placement-pedestrian-detection-core\"}},\"template\":{\"metadata\":{\"annotations\":{\"cni.projectcalico.org/ipv4pools\":\"[\\\"mec-campaign-reserved\\\"]\"},\"labels\":{\"app\":\"mec-placement-pedestrian-detection-core\",\"mec-role\":\"core-fallback\"}},\"spec\":{\"containers\":[{\"env\":[{\"name\":\"HTTP_THREADS\",\"value\":\"5\"},{\"name\":\"ORT_THREADS\",\"value\":\"1\"},{\"name\":\"HEALTH_PORT\",\"value\":\"5001\"},{\"name\":\"POD_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"metadata.name\"}}},{\"name\":\"NODE_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"spec.nodeName\"}}}],\"image\":\"10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269\",\"imagePullPolicy\":\"IfNotPresent\",\"lifecycle\":{\"preStop\":{\"exec\":{\"command\":[\"/bin/sh\",\"-c\",\"sleep 35\"]}}},\"livenessProbe\":{\"httpGet\":{\"path\":\"/health\",\"port\":\"health\"}},\"name\":\"pedestrian-detection\",\"ports\":[{\"containerPort\":5000,\"name\":\"http\"},{\"containerPort\":5001,\"name\":\"health\"}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/ready\",\"port\":\"health\"}},\"resources\":{\"limits\":{\"cpu\":\"1\",\"memory\":\"512Mi\"},\"requests\":{\"cpu\":\"500m\",\"memory\":\"256Mi\"}},\"startupProbe\":{\"failureThreshold\":60,\"httpGet\":{\"path\":\"/ready\",\"port\":\"health\"},\"periodSeconds\":2}}],\"nodeSelector\":{\"kubernetes.io/hostname\":\"core-5g\"},\"terminationGracePeriodSeconds\":60}}}}\n"
+    },
+    "creationTimestamp": "2026-11-29T08:27:39Z",
+    "generation": 74,
+    "name": "mec-placement-pedestrian-detection-core",
+    "namespace": "services",
+    "resourceVersion": "12769101",
+    "uid": "6e7079e0-3a35-49d4-bdcf-66017d23eb12"
+   },
+   "spec": {
+    "progressDeadlineSeconds": 600,
+    "replicas": 0,
+    "revisionHistoryLimit": 10,
+    "selector": {
+     "matchLabels": {
+      "app": "mec-placement-pedestrian-detection-core"
+     }
+    },
+    "strategy": {
+     "rollingUpdate": {
+      "maxSurge": "25%",
+      "maxUnavailable": "25%"
+     },
+     "type": "RollingUpdate"
+    },
+    "template": {
+     "metadata": {
+      "annotations": {
+       "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]"
+      },
+      "labels": {
+       "app": "mec-placement-pedestrian-detection-core",
+       "mec-role": "core-fallback"
+      }
+     },
+     "spec": {
+      "containers": [
+       {
+        "env": [
+         {
+          "name": "HTTP_THREADS",
+          "value": "5"
+         },
+         {
+          "name": "ORT_THREADS",
+          "value": "1"
+         },
+         {
+          "name": "HEALTH_PORT",
+          "value": "5001"
+         },
+         {
+          "name": "POD_NAME",
+          "valueFrom": {
+           "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "metadata.name"
+           }
+          }
+         },
+         {
+          "name": "NODE_NAME",
+          "valueFrom": {
+           "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "spec.nodeName"
+           }
+          }
+         }
+        ],
+        "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+        "imagePullPolicy": "IfNotPresent",
+        "lifecycle": {
+         "preStop": {
+          "exec": {
+           "command": [
+            "/bin/sh",
+            "-c",
+            "sleep 35"
+           ]
+          }
+         }
+        },
+        "livenessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/health",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "name": "pedestrian-detection",
+        "ports": [
+         {
+          "containerPort": 5000,
+          "name": "http",
+          "protocol": "TCP"
+         },
+         {
+          "containerPort": 5001,
+          "name": "health",
+          "protocol": "TCP"
+         }
+        ],
+        "readinessProbe": {
+         "failureThreshold": 3,
+         "httpGet": {
+          "path": "/ready",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 10,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "resources": {
+         "limits": {
+          "cpu": "1",
+          "memory": "512Mi"
+         },
+         "requests": {
+          "cpu": "500m",
+          "memory": "256Mi"
+         }
+        },
+        "startupProbe": {
+         "failureThreshold": 60,
+         "httpGet": {
+          "path": "/ready",
+          "port": "health",
+          "scheme": "HTTP"
+         },
+         "periodSeconds": 2,
+         "successThreshold": 1,
+         "timeoutSeconds": 1
+        },
+        "terminationMessagePath": "/dev/termination-log",
+        "terminationMessagePolicy": "File"
+       }
+      ],
+      "dnsPolicy": "ClusterFirst",
+      "nodeSelector": {
+       "kubernetes.io/hostname": "core-5g"
+      },
+      "restartPolicy": "Always",
+      "schedulerName": "default-scheduler",
+      "securityContext": {},
+      "terminationGracePeriodSeconds": 60
+     }
+    }
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastTransitionTime": "2026-11-29T08:27:39Z",
+      "lastUpdateTime": "2026-11-29T08:27:44Z",
+      "message": "ReplicaSet \"mec-placement-pedestrian-detection-core-664cb796c9\" has successfully progressed.",
+      "reason": "NewReplicaSetAvailable",
+      "status": "True",
+      "type": "Progressing"
+     },
+     {
+      "lastTransitionTime": "2026-12-12T07:37:38Z",
+      "lastUpdateTime": "2026-12-12T07:37:38Z",
+      "message": "Deployment has minimum availability.",
+      "reason": "MinimumReplicasAvailable",
+      "status": "True",
+      "type": "Available"
+     }
+    ],
+    "observedGeneration": 74,
+    "terminatingReplicas": 0
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "9f4bfb0325e58203a7081ba17cfbc34bc3dad06d75d56b7df95b03d6f83c75a5",
+     "cni.projectcalico.org/podIP": "172.16.10.186/32",
+     "cni.projectcalico.org/podIPs": "172.16.10.186/32"
+    },
+    "creationTimestamp": "2026-11-29T08:27:44Z",
+    "generateName": "mec-envoy-gnb-1-6bd768cb5c-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-envoy-gnb-1",
+     "mec-component": "envoy-ingress",
+     "mec-site": "gnb-1",
+     "pod-template-hash": "6bd768cb5c",
+     "topology.kubernetes.io/zone": "gnb1"
+    },
+    "name": "mec-envoy-gnb-1-6bd768cb5c-qgkdr",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-envoy-gnb-1-6bd768cb5c",
+      "uid": "8e0730a6-112b-4d08-973d-9c5ca28b13d6"
+     }
+    ],
+    "resourceVersion": "11290013",
+    "uid": "d37c9ad2-59ad-4cca-a781-44fccbf01ded"
+   },
+   "spec": {
+    "containers": [
+     {
+      "args": [
+       "-c",
+       "/etc/envoy/envoy.yaml",
+       "--service-node",
+       "envoy-gnb-1",
+       "--service-cluster",
+       "mec-inference-ingress"
+      ],
+      "image": "envoyproxy/envoy:v1.31-latest",
+      "imagePullPolicy": "IfNotPresent",
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "admin",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "envoy",
+      "ports": [
+       {
+        "containerPort": 8080,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 9901,
+        "name": "admin",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "admin",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "500m",
+        "memory": "1Gi"
+       },
+       "requests": {
+        "cpu": "100m",
+        "memory": "128Mi"
+       }
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/etc/envoy",
+        "name": "config",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-pnx9p",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb1",
+    "nodeSelector": {
+     "kubernetes.io/hostname": "gnb1"
+    },
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "default-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 30,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "configMap": {
+       "defaultMode": 420,
+       "name": "mec-envoy-gnb-1-config"
+      },
+      "name": "config"
+     },
+     {
+      "name": "kube-api-access-pnx9p",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-11-29T08:27:45Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-11-29T08:27:44Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-11-29T08:27:45Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-11-29T08:27:45Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-11-29T08:27:44Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "100m",
+       "memory": "128Mi"
+      },
+      "containerID": "containerd://04de729907244b11cc1ef42a6941d990641fcc5327e8157d23c00c35e08d65ab",
+      "image": "docker.io/envoyproxy/envoy:v1.31-latest",
+      "imageID": "docker.io/envoyproxy/envoy@sha256:caa5b411be1633b90023592a34a7e010c933d6e60206c758f631485e53006865",
+      "lastState": {},
+      "name": "envoy",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "500m",
+        "memory": "1Gi"
+       },
+       "requests": {
+        "cpu": "100m",
+        "memory": "128Mi"
+       }
+      },
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-11-29T08:27:45Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/etc/envoy",
+        "name": "config",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       },
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-pnx9p",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.211.157",
+    "hostIPs": [
+     {
+      "ip": "10.34.211.157"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.10.186",
+    "podIPs": [
+     {
+      "ip": "172.16.10.186"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-11-29T08:27:44Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "988682699cf9c8fda2f2ae4ab1d5de81b7fbda3cb42d6baa6ca9239f27cfc5ae",
+     "cni.projectcalico.org/podIP": "172.16.20.69/32",
+     "cni.projectcalico.org/podIPs": "172.16.20.69/32"
+    },
+    "creationTimestamp": "2026-11-29T08:27:44Z",
+    "generateName": "mec-envoy-gnb-2-5c6bd699f-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-envoy-gnb-2",
+     "mec-component": "envoy-ingress",
+     "mec-site": "gnb-2",
+     "pod-template-hash": "5c6bd699f",
+     "topology.kubernetes.io/zone": "gnb-2"
+    },
+    "name": "mec-envoy-gnb-2-5c6bd699f-vvv6z",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-envoy-gnb-2-5c6bd699f",
+      "uid": "61d3008d-7430-4534-8dd6-5a1e3bf005ed"
+     }
+    ],
+    "resourceVersion": "12637785",
+    "uid": "58c41ebf-9fb8-4f09-a20f-47a6074d5cae"
+   },
+   "spec": {
+    "containers": [
+     {
+      "args": [
+       "-c",
+       "/etc/envoy/envoy.yaml",
+       "--service-node",
+       "envoy-gnb-2",
+       "--service-cluster",
+       "mec-inference-ingress"
+      ],
+      "image": "envoyproxy/envoy:v1.31-latest",
+      "imagePullPolicy": "IfNotPresent",
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "admin",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "envoy",
+      "ports": [
+       {
+        "containerPort": 8080,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 9901,
+        "name": "admin",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "admin",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "500m",
+        "memory": "1Gi"
+       },
+       "requests": {
+        "cpu": "100m",
+        "memory": "128Mi"
+       }
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/etc/envoy",
+        "name": "config",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-v8cmd",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb-2",
+    "nodeSelector": {
+     "kubernetes.io/hostname": "gnb-2"
+    },
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "default-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 30,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "configMap": {
+       "defaultMode": 420,
+       "name": "mec-envoy-gnb-2-config"
+      },
+      "name": "config"
+     },
+     {
+      "name": "kube-api-access-v8cmd",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-11T07:57:34Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-11-29T08:27:44Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-11T08:00:02Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-11T08:00:02Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-11-29T08:27:44Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "100m",
+       "memory": "128Mi"
+      },
+      "containerID": "containerd://aa538613a5520278887f77d9a754689de3aa01babeb7866ac144dd8b5d31b593",
+      "image": "docker.io/envoyproxy/envoy:v1.31-latest",
+      "imageID": "docker.io/envoyproxy/envoy@sha256:caa5b411be1633b90023592a34a7e010c933d6e60206c758f631485e53006865",
+      "lastState": {
+       "terminated": {
+        "containerID": "containerd://0c666f00a0105e57bab2dd4b93ab36b1a3732a7d98fb34dfffc9a6dcfad3e8d0",
+        "exitCode": 0,
+        "finishedAt": "2026-12-11T07:58:59Z",
+        "reason": "Completed",
+        "startedAt": "2026-12-11T07:58:29Z"
+       }
+      },
+      "name": "envoy",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "500m",
+        "memory": "1Gi"
+       },
+       "requests": {
+        "cpu": "100m",
+        "memory": "128Mi"
+       }
+      },
+      "restartCount": 23,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-11T07:59:40Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/etc/envoy",
+        "name": "config",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       },
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-v8cmd",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.211.196",
+    "hostIPs": [
+     {
+      "ip": "10.34.211.196"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.20.69",
+    "podIPs": [
+     {
+      "ip": "172.16.20.69"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-11-29T08:27:44Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "2f46c5115c0ed89bab85985080a2674324f3fa9942bc1220aa13b013466e42e5",
+     "cni.projectcalico.org/podIP": "172.16.20.195/32",
+     "cni.projectcalico.org/podIPs": "172.16.20.195/32"
+    },
+    "creationTimestamp": "2026-11-29T08:27:44Z",
+    "generateName": "mec-envoy-gnb-3-8666cbfd6d-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-envoy-gnb-3",
+     "mec-component": "envoy-ingress",
+     "mec-site": "gnb-3",
+     "pod-template-hash": "8666cbfd6d",
+     "topology.kubernetes.io/zone": "gnb-3"
+    },
+    "name": "mec-envoy-gnb-3-8666cbfd6d-c77wl",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-envoy-gnb-3-8666cbfd6d",
+      "uid": "7317c77d-f4cb-4fc9-8acb-d06165f3651a"
+     }
+    ],
+    "resourceVersion": "12637779",
+    "uid": "69db284b-5837-47ef-8e5a-11b6b41249a6"
+   },
+   "spec": {
+    "containers": [
+     {
+      "args": [
+       "-c",
+       "/etc/envoy/envoy.yaml",
+       "--service-node",
+       "envoy-gnb-3",
+       "--service-cluster",
+       "mec-inference-ingress"
+      ],
+      "image": "envoyproxy/envoy:v1.31-latest",
+      "imagePullPolicy": "IfNotPresent",
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "admin",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "envoy",
+      "ports": [
+       {
+        "containerPort": 8080,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 9901,
+        "name": "admin",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "admin",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "500m",
+        "memory": "1Gi"
+       },
+       "requests": {
+        "cpu": "100m",
+        "memory": "128Mi"
+       }
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/etc/envoy",
+        "name": "config",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-fvzp4",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb-3",
+    "nodeSelector": {
+     "kubernetes.io/hostname": "gnb-3"
+    },
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "default-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 30,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "configMap": {
+       "defaultMode": 420,
+       "name": "mec-envoy-gnb-3-config"
+      },
+      "name": "config"
+     },
+     {
+      "name": "kube-api-access-fvzp4",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-11T07:57:27Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-11-29T08:27:44Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-11T08:00:02Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-11T08:00:02Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-11-29T08:27:44Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "100m",
+       "memory": "128Mi"
+      },
+      "containerID": "containerd://c1b18e122f8e7ff7ec933949069ed87f277dabefd43bb4602fac180b04f41e03",
+      "image": "docker.io/envoyproxy/envoy:v1.31-latest",
+      "imageID": "docker.io/envoyproxy/envoy@sha256:caa5b411be1633b90023592a34a7e010c933d6e60206c758f631485e53006865",
+      "lastState": {
+       "terminated": {
+        "containerID": "containerd://d13c9b2ddc16e8e08101689330391bb68bfef203d5210ca91d47225550ec3004",
+        "exitCode": 0,
+        "finishedAt": "2026-12-11T07:58:53Z",
+        "reason": "Completed",
+        "startedAt": "2026-12-11T07:58:23Z"
+       }
+      },
+      "name": "envoy",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "500m",
+        "memory": "1Gi"
+       },
+       "requests": {
+        "cpu": "100m",
+        "memory": "128Mi"
+       }
+      },
+      "restartCount": 25,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-11T07:59:50Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/etc/envoy",
+        "name": "config",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       },
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-fvzp4",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.210.3",
+    "hostIPs": [
+     {
+      "ip": "10.34.210.3"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.20.195",
+    "podIPs": [
+     {
+      "ip": "172.16.20.195"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-11-29T08:27:44Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "b1033259a8fe5b17aac405f8a1166ace37c48213d01894768d03696695afbddc",
+     "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]",
+     "cni.projectcalico.org/podIP": "172.16.40.5/32",
+     "cni.projectcalico.org/podIPs": "172.16.40.5/32"
+    },
+    "creationTimestamp": "2026-12-12T07:49:38Z",
+    "generateName": "mec-placement-pedestrian-detection-65f85b4db5-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-placement-pedestrian-detection",
+     "mec-replica": "managed",
+     "pod-template-hash": "65f85b4db5",
+     "topology.kubernetes.io/zone": "gnb-3"
+    },
+    "name": "mec-placement-pedestrian-detection-65f85b4db5-7t2g9",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-placement-pedestrian-detection-65f85b4db5",
+      "uid": "cf9e836c-4a88-4b92-b1b1-6c27fd28d668"
+     }
+    ],
+    "resourceVersion": "12769978",
+    "uid": "b944cdb9-14aa-4574-add9-9d812214dbd0"
+   },
+   "spec": {
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb1"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-2"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-3"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HTTP_THREADS",
+        "value": "5"
+       },
+       {
+        "name": "ORT_THREADS",
+        "value": "1"
+       },
+       {
+        "name": "HEALTH_PORT",
+        "value": "5001"
+       },
+       {
+        "name": "POD_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "metadata.name"
+         }
+        }
+       },
+       {
+        "name": "NODE_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "spec.nodeName"
+         }
+        }
+       }
+      ],
+      "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "imagePullPolicy": "IfNotPresent",
+      "lifecycle": {
+       "preStop": {
+        "exec": {
+         "command": [
+          "/bin/sh",
+          "-c",
+          "sleep 35"
+         ]
+        }
+       }
+      },
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/health",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "pedestrian-detection",
+      "ports": [
+       {
+        "containerPort": 5000,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 5001,
+        "name": "health",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "startupProbe": {
+       "failureThreshold": 60,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 2,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-4hlgl",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb-3",
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "mec-placement-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 60,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "name": "kube-api-access-4hlgl",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:49:40Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:49:38Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:49:41Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:49:41Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:49:38Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "500m",
+       "memory": "256Mi"
+      },
+      "containerID": "containerd://f3c09457ee8e069fecd55ae36211b003e9e379e2013d9c15a9dd8870661da838",
+      "image": "sha256:e62e0cf18ebf19ec5f92e517c5cffd0630c692cc803cdf08f6e404c382a2a3e8",
+      "imageID": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "lastState": {},
+      "name": "pedestrian-detection",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-12T07:49:39Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-4hlgl",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.210.3",
+    "hostIPs": [
+     {
+      "ip": "10.34.210.3"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.40.5",
+    "podIPs": [
+     {
+      "ip": "172.16.40.5"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-12-12T07:49:38Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "d85d9063311e9f0d1cfad80c1a42d1e5dc6a189683d4221c05d042dc49663169",
+     "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]",
+     "cni.projectcalico.org/podIP": "172.16.40.6/32",
+     "cni.projectcalico.org/podIPs": "172.16.40.6/32"
+    },
+    "creationTimestamp": "2026-12-12T07:51:38Z",
+    "generateName": "mec-placement-pedestrian-detection-65f85b4db5-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-placement-pedestrian-detection",
+     "mec-replica": "managed",
+     "pod-template-hash": "65f85b4db5",
+     "topology.kubernetes.io/zone": "gnb-3"
+    },
+    "name": "mec-placement-pedestrian-detection-65f85b4db5-b4dhk",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-placement-pedestrian-detection-65f85b4db5",
+      "uid": "cf9e836c-4a88-4b92-b1b1-6c27fd28d668"
+     }
+    ],
+    "resourceVersion": "12770167",
+    "uid": "ce5828b0-b60b-4229-be96-9a3f02ea5e83"
+   },
+   "spec": {
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb1"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-2"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-3"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HTTP_THREADS",
+        "value": "5"
+       },
+       {
+        "name": "ORT_THREADS",
+        "value": "1"
+       },
+       {
+        "name": "HEALTH_PORT",
+        "value": "5001"
+       },
+       {
+        "name": "POD_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "metadata.name"
+         }
+        }
+       },
+       {
+        "name": "NODE_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "spec.nodeName"
+         }
+        }
+       }
+      ],
+      "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "imagePullPolicy": "IfNotPresent",
+      "lifecycle": {
+       "preStop": {
+        "exec": {
+         "command": [
+          "/bin/sh",
+          "-c",
+          "sleep 35"
+         ]
+        }
+       }
+      },
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/health",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "pedestrian-detection",
+      "ports": [
+       {
+        "containerPort": 5000,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 5001,
+        "name": "health",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "startupProbe": {
+       "failureThreshold": 60,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 2,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-m8dnk",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb-3",
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "mec-placement-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 60,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "name": "kube-api-access-m8dnk",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:51:40Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:51:39Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:51:42Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:51:42Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:51:39Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "500m",
+       "memory": "256Mi"
+      },
+      "containerID": "containerd://3c67b3e5c062cbbafedc0babdda8dffe8c4dc1f821b588edf165e9b7ef3332ff",
+      "image": "sha256:e62e0cf18ebf19ec5f92e517c5cffd0630c692cc803cdf08f6e404c382a2a3e8",
+      "imageID": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "lastState": {},
+      "name": "pedestrian-detection",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-12T07:51:39Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-m8dnk",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.210.3",
+    "hostIPs": [
+     {
+      "ip": "10.34.210.3"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.40.6",
+    "podIPs": [
+     {
+      "ip": "172.16.40.6"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-12-12T07:51:39Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "76198373d07b7c572af9d4ca19757d40d81af8c0830546ec76fc6c73bf300d83",
+     "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]",
+     "cni.projectcalico.org/podIP": "172.16.40.7/32",
+     "cni.projectcalico.org/podIPs": "172.16.40.7/32"
+    },
+    "creationTimestamp": "2026-12-12T07:53:37Z",
+    "generateName": "mec-placement-pedestrian-detection-65f85b4db5-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-placement-pedestrian-detection",
+     "mec-replica": "managed",
+     "pod-template-hash": "65f85b4db5",
+     "topology.kubernetes.io/zone": "gnb-3"
+    },
+    "name": "mec-placement-pedestrian-detection-65f85b4db5-khcsr",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-placement-pedestrian-detection-65f85b4db5",
+      "uid": "cf9e836c-4a88-4b92-b1b1-6c27fd28d668"
+     }
+    ],
+    "resourceVersion": "12770351",
+    "uid": "c6524a00-81f7-414a-b30b-5f48555dc7ce"
+   },
+   "spec": {
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb1"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-2"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-3"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HTTP_THREADS",
+        "value": "5"
+       },
+       {
+        "name": "ORT_THREADS",
+        "value": "1"
+       },
+       {
+        "name": "HEALTH_PORT",
+        "value": "5001"
+       },
+       {
+        "name": "POD_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "metadata.name"
+         }
+        }
+       },
+       {
+        "name": "NODE_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "spec.nodeName"
+         }
+        }
+       }
+      ],
+      "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "imagePullPolicy": "IfNotPresent",
+      "lifecycle": {
+       "preStop": {
+        "exec": {
+         "command": [
+          "/bin/sh",
+          "-c",
+          "sleep 35"
+         ]
+        }
+       }
+      },
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/health",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "pedestrian-detection",
+      "ports": [
+       {
+        "containerPort": 5000,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 5001,
+        "name": "health",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "startupProbe": {
+       "failureThreshold": 60,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 2,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-x26sn",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb-3",
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "mec-placement-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 60,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "name": "kube-api-access-x26sn",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:53:39Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:53:37Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:53:40Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:53:40Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:53:37Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "500m",
+       "memory": "256Mi"
+      },
+      "containerID": "containerd://7217cdcf7715a30e0c2a609cf736483d7fc31da7e30066d25c353e6492602e75",
+      "image": "sha256:e62e0cf18ebf19ec5f92e517c5cffd0630c692cc803cdf08f6e404c382a2a3e8",
+      "imageID": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "lastState": {},
+      "name": "pedestrian-detection",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-12T07:53:38Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-x26sn",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.210.3",
+    "hostIPs": [
+     {
+      "ip": "10.34.210.3"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.40.7",
+    "podIPs": [
+     {
+      "ip": "172.16.40.7"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-12-12T07:53:37Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "38be9202d7d6d51eda929610934478bfc643a7b04ffb82c88c97217afb52d2e4",
+     "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]",
+     "cni.projectcalico.org/podIP": "172.16.40.1/32",
+     "cni.projectcalico.org/podIPs": "172.16.40.1/32"
+    },
+    "creationTimestamp": "2026-12-12T07:40:12Z",
+    "generateName": "mec-placement-pedestrian-detection-65f85b4db5-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-placement-pedestrian-detection",
+     "mec-replica": "managed",
+     "pod-template-hash": "65f85b4db5",
+     "topology.kubernetes.io/zone": "gnb-3"
+    },
+    "name": "mec-placement-pedestrian-detection-65f85b4db5-rphsr",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-placement-pedestrian-detection-65f85b4db5",
+      "uid": "cf9e836c-4a88-4b92-b1b1-6c27fd28d668"
+     }
+    ],
+    "resourceVersion": "12768972",
+    "uid": "03eedc44-91eb-4558-b341-bc03d8ecfaf4"
+   },
+   "spec": {
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb1"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-2"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-3"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HTTP_THREADS",
+        "value": "5"
+       },
+       {
+        "name": "ORT_THREADS",
+        "value": "1"
+       },
+       {
+        "name": "HEALTH_PORT",
+        "value": "5001"
+       },
+       {
+        "name": "POD_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "metadata.name"
+         }
+        }
+       },
+       {
+        "name": "NODE_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "spec.nodeName"
+         }
+        }
+       }
+      ],
+      "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "imagePullPolicy": "IfNotPresent",
+      "lifecycle": {
+       "preStop": {
+        "exec": {
+         "command": [
+          "/bin/sh",
+          "-c",
+          "sleep 35"
+         ]
+        }
+       }
+      },
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/health",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "pedestrian-detection",
+      "ports": [
+       {
+        "containerPort": 5000,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 5001,
+        "name": "health",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "startupProbe": {
+       "failureThreshold": 60,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 2,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-zvht4",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb-3",
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "mec-placement-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 60,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "name": "kube-api-access-zvht4",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:15Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:13Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:16Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:16Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:13Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "500m",
+       "memory": "256Mi"
+      },
+      "containerID": "containerd://3686feebb57e937bc785f8c3a28b7025b575ae4d75348d7bbea7b3f108d4ec46",
+      "image": "sha256:e62e0cf18ebf19ec5f92e517c5cffd0630c692cc803cdf08f6e404c382a2a3e8",
+      "imageID": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "lastState": {},
+      "name": "pedestrian-detection",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-12T07:40:14Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-zvht4",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.210.3",
+    "hostIPs": [
+     {
+      "ip": "10.34.210.3"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.40.1",
+    "podIPs": [
+     {
+      "ip": "172.16.40.1"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-12-12T07:40:13Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "6671d1acd04442693baf0704771021d746fba33542cb2d184fe731e3fcd8c8a3",
+     "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]",
+     "cni.projectcalico.org/podIP": "172.16.40.4/32",
+     "cni.projectcalico.org/podIPs": "172.16.40.4/32"
+    },
+    "creationTimestamp": "2026-12-12T07:47:38Z",
+    "generateName": "mec-placement-pedestrian-detection-65f85b4db5-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-placement-pedestrian-detection",
+     "mec-replica": "managed",
+     "pod-template-hash": "65f85b4db5",
+     "topology.kubernetes.io/zone": "gnb-3"
+    },
+    "name": "mec-placement-pedestrian-detection-65f85b4db5-tjbmf",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-placement-pedestrian-detection-65f85b4db5",
+      "uid": "cf9e836c-4a88-4b92-b1b1-6c27fd28d668"
+     }
+    ],
+    "resourceVersion": "12769783",
+    "uid": "69d95db1-2a30-4cf5-8eb7-3b433a549dff"
+   },
+   "spec": {
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb1"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-2"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-3"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HTTP_THREADS",
+        "value": "5"
+       },
+       {
+        "name": "ORT_THREADS",
+        "value": "1"
+       },
+       {
+        "name": "HEALTH_PORT",
+        "value": "5001"
+       },
+       {
+        "name": "POD_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "metadata.name"
+         }
+        }
+       },
+       {
+        "name": "NODE_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "spec.nodeName"
+         }
+        }
+       }
+      ],
+      "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "imagePullPolicy": "IfNotPresent",
+      "lifecycle": {
+       "preStop": {
+        "exec": {
+         "command": [
+          "/bin/sh",
+          "-c",
+          "sleep 35"
+         ]
+        }
+       }
+      },
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/health",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "pedestrian-detection",
+      "ports": [
+       {
+        "containerPort": 5000,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 5001,
+        "name": "health",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "startupProbe": {
+       "failureThreshold": 60,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 2,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-2rhmd",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb-3",
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "mec-placement-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 60,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "name": "kube-api-access-2rhmd",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:47:39Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:47:38Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:47:41Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:47:41Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:47:38Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "500m",
+       "memory": "256Mi"
+      },
+      "containerID": "containerd://433f4b2a574c1910e547a5245ce9186a223e1ce552cf9f85807b621e5bb8b22c",
+      "image": "sha256:e62e0cf18ebf19ec5f92e517c5cffd0630c692cc803cdf08f6e404c382a2a3e8",
+      "imageID": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "lastState": {},
+      "name": "pedestrian-detection",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-12T07:47:39Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-2rhmd",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.210.3",
+    "hostIPs": [
+     {
+      "ip": "10.34.210.3"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.40.4",
+    "podIPs": [
+     {
+      "ip": "172.16.40.4"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-12-12T07:47:38Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "6f4b129b74c2fa604f3b88a6697f0be814898369e386438c4aa01c7fd08bd8dd",
+     "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]",
+     "cni.projectcalico.org/podIP": "172.16.40.132/32",
+     "cni.projectcalico.org/podIPs": "172.16.40.132/32"
+    },
+    "creationTimestamp": "2026-12-12T07:43:37Z",
+    "generateName": "mec-placement-pedestrian-detection-65f85b4db5-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-placement-pedestrian-detection",
+     "mec-replica": "managed",
+     "pod-template-hash": "65f85b4db5",
+     "topology.kubernetes.io/zone": "gnb-2"
+    },
+    "name": "mec-placement-pedestrian-detection-65f85b4db5-zst5x",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-placement-pedestrian-detection-65f85b4db5",
+      "uid": "cf9e836c-4a88-4b92-b1b1-6c27fd28d668"
+     }
+    ],
+    "resourceVersion": "12769407",
+    "uid": "c0ebf5ca-0b3d-4148-a2cf-e3c5ef00bb98"
+   },
+   "spec": {
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb1"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-2"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-3"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HTTP_THREADS",
+        "value": "5"
+       },
+       {
+        "name": "ORT_THREADS",
+        "value": "1"
+       },
+       {
+        "name": "HEALTH_PORT",
+        "value": "5001"
+       },
+       {
+        "name": "POD_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "metadata.name"
+         }
+        }
+       },
+       {
+        "name": "NODE_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "spec.nodeName"
+         }
+        }
+       }
+      ],
+      "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "imagePullPolicy": "IfNotPresent",
+      "lifecycle": {
+       "preStop": {
+        "exec": {
+         "command": [
+          "/bin/sh",
+          "-c",
+          "sleep 35"
+         ]
+        }
+       }
+      },
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/health",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "pedestrian-detection",
+      "ports": [
+       {
+        "containerPort": 5000,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 5001,
+        "name": "health",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "startupProbe": {
+       "failureThreshold": 60,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 2,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-flnwg",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb-2",
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "mec-placement-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 60,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "name": "kube-api-access-flnwg",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:43:40Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:43:38Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:43:41Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:43:41Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:43:38Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "500m",
+       "memory": "256Mi"
+      },
+      "containerID": "containerd://68e4d383d0b5b95c562611f487fde0845171e7892b704ba81cd7027135931637",
+      "image": "sha256:e62e0cf18ebf19ec5f92e517c5cffd0630c692cc803cdf08f6e404c382a2a3e8",
+      "imageID": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "lastState": {},
+      "name": "pedestrian-detection",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-12T07:43:39Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-flnwg",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.211.196",
+    "hostIPs": [
+     {
+      "ip": "10.34.211.196"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.40.132",
+    "podIPs": [
+     {
+      "ip": "172.16.40.132"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-12-12T07:43:38Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "705b4dddf861b8b3cf0d821a8bceb643e97d907370ef027a1cae423b36b4222d",
+     "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]",
+     "cni.projectcalico.org/podIP": "172.16.40.64/32",
+     "cni.projectcalico.org/podIPs": "172.16.40.64/32"
+    },
+    "creationTimestamp": "2026-12-12T07:40:09Z",
+    "generateName": "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7d-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-placement-pedestrian-detection",
+     "mec-replica": "anchor-gnb-1",
+     "pod-template-hash": "795c9d8c7d",
+     "topology.kubernetes.io/zone": "gnb1"
+    },
+    "name": "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dcmm9t",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7d",
+      "uid": "eb01fab6-e033-4d65-a893-f333ad6a6942"
+     }
+    ],
+    "resourceVersion": "12768859",
+    "uid": "f3a768cf-a040-408b-a49a-ed3d7b29ed1f"
+   },
+   "spec": {
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb1"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-2"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-3"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HTTP_THREADS",
+        "value": "5"
+       },
+       {
+        "name": "ORT_THREADS",
+        "value": "1"
+       },
+       {
+        "name": "HEALTH_PORT",
+        "value": "5001"
+       },
+       {
+        "name": "POD_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "metadata.name"
+         }
+        }
+       },
+       {
+        "name": "NODE_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "spec.nodeName"
+         }
+        }
+       }
+      ],
+      "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "imagePullPolicy": "IfNotPresent",
+      "lifecycle": {
+       "preStop": {
+        "exec": {
+         "command": [
+          "/bin/sh",
+          "-c",
+          "sleep 35"
+         ]
+        }
+       }
+      },
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/health",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "pedestrian-detection",
+      "ports": [
+       {
+        "containerPort": 5000,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 5001,
+        "name": "health",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "startupProbe": {
+       "failureThreshold": 60,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 2,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-xq7hw",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb1",
+    "nodeSelector": {
+     "kubernetes.io/hostname": "gnb1"
+    },
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "default-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 60,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "name": "kube-api-access-xq7hw",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:11Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:09Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:12Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:12Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:09Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "500m",
+       "memory": "256Mi"
+      },
+      "containerID": "containerd://8679dff4c79638999aca574f7e0ceb6c7cc5f9f263d3a683ec8878471014210a",
+      "image": "sha256:e62e0cf18ebf19ec5f92e517c5cffd0630c692cc803cdf08f6e404c382a2a3e8",
+      "imageID": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "lastState": {},
+      "name": "pedestrian-detection",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-12T07:40:11Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-xq7hw",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.211.157",
+    "hostIPs": [
+     {
+      "ip": "10.34.211.157"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.40.64",
+    "podIPs": [
+     {
+      "ip": "172.16.40.64"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-12-12T07:40:09Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "435417cf3ed67b8d40b80e6cb8e94be7c8ef840e754aa08cb9016144c1f92abc",
+     "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]",
+     "cni.projectcalico.org/podIP": "172.16.40.128/32",
+     "cni.projectcalico.org/podIPs": "172.16.40.128/32"
+    },
+    "creationTimestamp": "2026-12-12T07:40:09Z",
+    "generateName": "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-placement-pedestrian-detection",
+     "mec-replica": "anchor-gnb-2",
+     "pod-template-hash": "bb84dbdc7",
+     "topology.kubernetes.io/zone": "gnb-2"
+    },
+    "name": "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-qnhcx",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7",
+      "uid": "236da62b-26c7-496c-af2e-0496fca13638"
+     }
+    ],
+    "resourceVersion": "12768863",
+    "uid": "5bfc6dff-84dd-4870-b888-0c061693cd6d"
+   },
+   "spec": {
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb1"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-2"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-3"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HTTP_THREADS",
+        "value": "5"
+       },
+       {
+        "name": "ORT_THREADS",
+        "value": "1"
+       },
+       {
+        "name": "HEALTH_PORT",
+        "value": "5001"
+       },
+       {
+        "name": "POD_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "metadata.name"
+         }
+        }
+       },
+       {
+        "name": "NODE_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "spec.nodeName"
+         }
+        }
+       }
+      ],
+      "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "imagePullPolicy": "IfNotPresent",
+      "lifecycle": {
+       "preStop": {
+        "exec": {
+         "command": [
+          "/bin/sh",
+          "-c",
+          "sleep 35"
+         ]
+        }
+       }
+      },
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/health",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "pedestrian-detection",
+      "ports": [
+       {
+        "containerPort": 5000,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 5001,
+        "name": "health",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "startupProbe": {
+       "failureThreshold": 60,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 2,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-9whv6",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb-2",
+    "nodeSelector": {
+     "kubernetes.io/hostname": "gnb-2"
+    },
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "default-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 60,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "name": "kube-api-access-9whv6",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:11Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:09Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:12Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:12Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:09Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "500m",
+       "memory": "256Mi"
+      },
+      "containerID": "containerd://9b28f49616830219bba72efc6b7c01d41dfe05acbb9d9ff81da666f002332054",
+      "image": "sha256:e62e0cf18ebf19ec5f92e517c5cffd0630c692cc803cdf08f6e404c382a2a3e8",
+      "imageID": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "lastState": {},
+      "name": "pedestrian-detection",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-12T07:40:10Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-9whv6",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.211.196",
+    "hostIPs": [
+     {
+      "ip": "10.34.211.196"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.40.128",
+    "podIPs": [
+     {
+      "ip": "172.16.40.128"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-12-12T07:40:09Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "annotations": {
+     "cni.projectcalico.org/containerID": "76adeee07f97dc41f45a03fce346ed19aa772d5438ac6d0a811e6cc30889258b",
+     "cni.projectcalico.org/ipv4pools": "[\"mec-campaign-reserved\"]",
+     "cni.projectcalico.org/podIP": "172.16.40.0/32",
+     "cni.projectcalico.org/podIPs": "172.16.40.0/32"
+    },
+    "creationTimestamp": "2026-12-12T07:40:09Z",
+    "generateName": "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9c-",
+    "generation": 1,
+    "labels": {
+     "app": "mec-placement-pedestrian-detection",
+     "mec-replica": "anchor-gnb-3",
+     "pod-template-hash": "58f955cb9c",
+     "topology.kubernetes.io/zone": "gnb-3"
+    },
+    "name": "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cmpph9",
+    "namespace": "services",
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "blockOwnerDeletion": true,
+      "controller": true,
+      "kind": "ReplicaSet",
+      "name": "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9c",
+      "uid": "3b118249-0de5-4b69-a56b-a0f539e58c3a"
+     }
+    ],
+    "resourceVersion": "12768866",
+    "uid": "8e8c9834-00ad-4a5d-bb58-65132f341c28"
+   },
+   "spec": {
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb1"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-2"
+           ]
+          }
+         ]
+        },
+        {
+         "matchFields": [
+          {
+           "key": "metadata.name",
+           "operator": "In",
+           "values": [
+            "gnb-3"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HTTP_THREADS",
+        "value": "5"
+       },
+       {
+        "name": "ORT_THREADS",
+        "value": "1"
+       },
+       {
+        "name": "HEALTH_PORT",
+        "value": "5001"
+       },
+       {
+        "name": "POD_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "metadata.name"
+         }
+        }
+       },
+       {
+        "name": "NODE_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "apiVersion": "v1",
+          "fieldPath": "spec.nodeName"
+         }
+        }
+       }
+      ],
+      "image": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "imagePullPolicy": "IfNotPresent",
+      "lifecycle": {
+       "preStop": {
+        "exec": {
+         "command": [
+          "/bin/sh",
+          "-c",
+          "sleep 35"
+         ]
+        }
+       }
+      },
+      "livenessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/health",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "name": "pedestrian-detection",
+      "ports": [
+       {
+        "containerPort": 5000,
+        "name": "http",
+        "protocol": "TCP"
+       },
+       {
+        "containerPort": 5001,
+        "name": "health",
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "failureThreshold": 3,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 10,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "startupProbe": {
+       "failureThreshold": 60,
+       "httpGet": {
+        "path": "/ready",
+        "port": "health",
+        "scheme": "HTTP"
+       },
+       "periodSeconds": 2,
+       "successThreshold": 1,
+       "timeoutSeconds": 1
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-xpdss",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "enableServiceLinks": true,
+    "nodeName": "gnb-3",
+    "nodeSelector": {
+     "kubernetes.io/hostname": "gnb-3"
+    },
+    "preemptionPolicy": "PreemptLowerPriority",
+    "priority": 0,
+    "restartPolicy": "Always",
+    "schedulerName": "default-scheduler",
+    "securityContext": {},
+    "serviceAccount": "default",
+    "serviceAccountName": "default",
+    "terminationGracePeriodSeconds": 60,
+    "tolerations": [
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/not-ready",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     },
+     {
+      "effect": "NoExecute",
+      "key": "node.kubernetes.io/unreachable",
+      "operator": "Exists",
+      "tolerationSeconds": 300
+     }
+    ],
+    "volumes": [
+     {
+      "name": "kube-api-access-xpdss",
+      "projected": {
+       "defaultMode": 420,
+       "sources": [
+        {
+         "serviceAccountToken": {
+          "expirationSeconds": 3607,
+          "path": "token"
+         }
+        },
+        {
+         "configMap": {
+          "items": [
+           {
+            "key": "ca.crt",
+            "path": "ca.crt"
+           }
+          ],
+          "name": "kube-root-ca.crt"
+         }
+        },
+        {
+         "downwardAPI": {
+          "items": [
+           {
+            "fieldRef": {
+             "apiVersion": "v1",
+             "fieldPath": "metadata.namespace"
+            },
+            "path": "namespace"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:11Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:09Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:12Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:12Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-12T07:40:09Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "allocatedResources": {
+       "cpu": "500m",
+       "memory": "256Mi"
+      },
+      "containerID": "containerd://1d2cac7323cc65ebe5a32a0fc4e8eb332f07c4178f241d3247f1b20a79b59273",
+      "image": "sha256:e62e0cf18ebf19ec5f92e517c5cffd0630c692cc803cdf08f6e404c382a2a3e8",
+      "imageID": "10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269",
+      "lastState": {},
+      "name": "pedestrian-detection",
+      "ready": true,
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "512Mi"
+       },
+       "requests": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-12T07:40:10Z"
+       }
+      },
+      "user": {
+       "linux": {
+        "gid": 0,
+        "supplementalGroups": [
+         0
+        ],
+        "uid": 0
+       }
+      },
+      "volumeMounts": [
+       {
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name": "kube-api-access-xpdss",
+        "readOnly": true,
+        "recursiveReadOnly": "Disabled"
+       }
+      ]
+     }
+    ],
+    "hostIP": "10.34.210.3",
+    "hostIPs": [
+     {
+      "ip": "10.34.210.3"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "172.16.40.0",
+    "podIPs": [
+     {
+      "ip": "172.16.40.0"
+     }
+    ],
+    "qosClass": "Burstable",
+    "startTime": "2026-12-12T07:40:09Z"
+   }
+  }
+ ],
+ "kind": "List",
+ "metadata": {
+  "resourceVersion": ""
+ }
+}
