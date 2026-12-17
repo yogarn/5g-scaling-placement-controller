@@ -18,3 +18,9 @@ placement/placement-controller
 
 # Personal study notes, not for the public repo.
 notes/
+
+# extracted request logs; the published copies are requests.jsonl.gz
+dataset/**/requests.jsonl
+
+# local notebooks
+*.ipynb

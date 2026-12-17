@@ -189,9 +189,14 @@ kubectl apply -f offloader/envoy-ingress.yaml
 for n in 1 2 3; do kubectl -n $NS rollout status deployment/mec-envoy-gnb-$n --timeout=180s; done
 ```
 
-The explicit `scale` is there because `kubectl apply` does not undo a replica
-count that was changed live: after a `-local` method the Core pool is at 0, and
-`apply` would leave it there.
+The Core backend (`$APP-core`, pinned to `core-5g`) belongs to vertical offloading,
+which is not part of the thesis. It is created only because the runner expects the
+Deployment to exist. The runner scales it to 0 for every `-local` method and
+restores it afterwards, so it serves no requests in the thesis runs (every request
+in `dataset/02_*` and `dataset/03_*` was served on an AN-MEC node). The explicit
+`scale` is there because `kubectl apply` does not undo a replica count that was
+changed live: after a `-local` method the Core pool is at 0, and `apply` would
+leave it there.
 
 If a Deployment was already running and you rebuilt its `:latest` image, `apply`
 does not pull it again. Restart it (only then; a healthy Deployment does not need

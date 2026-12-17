@@ -13,7 +13,7 @@ bash analysis/run_all.sh dataset/01_scaling_only/slo-hpa/r1
 
 - **V** = (failed requests + successful requests slower than 150 ms) / requests sent x 100%. A failed request counts as 10,000 ms. The SLO is met when V <= 10% (equivalent to T90 <= 150 ms).
 - **T90** = 90th percentile by nearest rank (value number ceil(0.9 n) of the sorted data), the same rule as the UE Collector code that the HPA reads.
-- **Pods**: application Pods that are Running or Pending, plus the 3 static CN-MEC Pods with vertical offloading. r(n,f) = Pods at the end of phase f; R_f = mean of the 5 s snapshots inside phase f; R = mean of the seven R_f.
+- **Pods**: application Pods that are Running or Pending, dynamic and static (one static Pod per AN-MEC node in the placement and joint experiments). Pods of the separate core Deployment are added if present; there are none in the reported runs. r(n,f) = Pods at the end of phase f; R_f = mean of the 5 s snapshots inside phase f; R = mean of the seven R_f.
 
 ## Where the raw data comes from
 
@@ -40,8 +40,8 @@ bash analysis/run_all.sh dataset/01_scaling_only/slo-hpa/r1
 | `pod_minutes.py` | Pod-minutes | Pod cost |
 | `hpa_replicas_per_15s.py`, `violation_per_15s.py` | replicas and V per 15 s window in one phase | phase 4 spike |
 | `t90_per_5s.py`, `pods_per_5s.py` | T90 and Pods every 5 s | appendix C |
-| `serving_location.py`, `offload_share_per_phase.py` | share, T90, V by serving location; CN-MEC share with denominators | offloading tables |
-| `serving_location_per_15s.py` | CN-MEC share and V per 15 s window, all phases, aggregate of all gNBs and each gNB | `tab:pembahasan-offload-fase3-fase7` (vertical default scheduler, phase 3 gnb-2 and phase 7 gnb-3) |
+| `serving_location.py`, `offload_share_per_phase.py` | share, T90, V by the node that served each request; share served on `core-5g` with denominators | data check: in the placement and joint runs every request is served on an AN-MEC node (CN-MEC share 0) |
+| `serving_location_per_15s.py` | share served on `core-5g` and V per 15 s window, all phases, aggregate of all gNBs and each gNB | data check (same as above, per 15 s window) |
 | `phase_summary.py` | worst phase, phases meeting the SLO, longest violation streak | summary table |
 | `server_timing.py` | lock wait and inference time per phase | queueing discussion |
 | `pod_ready_time.py` | time for a Pod to become ready | descheduler test |

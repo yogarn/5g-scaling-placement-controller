@@ -1,0 +1,386 @@
+[
+  {
+    "timestamp_utc": "2026-12-15T01:17:22Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 1,
+      "gnb-3": 1
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-896lj",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-8rkp8",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-pr45q"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dznmzx"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-xz526"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9c49l8j"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:17:27Z",
+    "counts": {
+      "core-5g": 5,
+      "gnb1": 1,
+      "gnb-2": 1,
+      "gnb-3": 2
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-84c4bcc695-cv9qk",
+        "mec-placement-pedestrian-detection-84c4bcc695-dl59l",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-896lj",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-8rkp8",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-pr45q"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dznmzx"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-xz526"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-84c4bcc695-cn8v4",
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9c49l8j"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:33:04Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 2,
+      "gnb-2": 2,
+      "gnb-3": 2
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-t2c4x",
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-qvr8v",
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-5xg65",
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:33:56Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 2,
+      "gnb-3": 3
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-qvr8v",
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-2n8lk",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-5xg65",
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:35:56Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 2,
+      "gnb-3": 2
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-qvr8v",
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-5xg65",
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:36:01Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 3,
+      "gnb-3": 2
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-4c6tx",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-qvr8v",
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-5xg65",
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:37:55Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 3,
+      "gnb-3": 1
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-4c6tx",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-qvr8v",
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:38:01Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 4,
+      "gnb-3": 1
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-4c6tx",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-qvr8v",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-v4cw7",
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:39:54Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 3,
+      "gnb-3": 1
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-qvr8v",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-v4cw7",
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:40:00Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 3,
+      "gnb-3": 2
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-qvr8v",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-v4cw7",
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-6g6q9",
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:43:54Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 2,
+      "gnb-3": 2
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-v4cw7",
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-6g6q9",
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:43:59Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 2,
+      "gnb-3": 3
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-v4cw7",
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-6g6q9",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-hxk62",
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:45:55Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 1,
+      "gnb-3": 3
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-6g6q9",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-hxk62",
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-15T01:46:00Z",
+    "counts": {
+      "core-5g": 3,
+      "gnb1": 1,
+      "gnb-2": 1,
+      "gnb-3": 4
+    },
+    "ready_pods_by_node": {
+      "core-5g": [
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-58fwk",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-k9t7z",
+        "mec-placement-pedestrian-detection-anchor-core-7897455f56-kmmzn"
+      ],
+      "gnb1": [
+        "mec-placement-pedestrian-detection-anchor-gnb-1-795c9d8c7dp2qd8"
+      ],
+      "gnb-2": [
+        "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wgz2f"
+      ],
+      "gnb-3": [
+        "mec-placement-pedestrian-detection-6dc4bb7f95-6g6q9",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-hxk62",
+        "mec-placement-pedestrian-detection-6dc4bb7f95-kjl4h",
+        "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cvjfnx"
+      ]
+    }
+  }
+]

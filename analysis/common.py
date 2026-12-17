@@ -22,7 +22,7 @@ SLO_MS = 150.0        # response time target
 TIMEOUT_MS = 10000.0  # response time assigned to a failed request
 SITES = ['gnb-1', 'gnb-2', 'gnb-3']  # gNB a UE is attached to
 NODES = ['gnb1', 'gnb-2', 'gnb-3', 'core-5g']  # nodes where Pods run
-STATIC_CORE_POD_PREFIX = 'mec-placement-pedestrian-detection-core'  # 3 static CN-MEC Pods (vertical offloading)
+STATIC_CORE_POD_PREFIX = 'mec-placement-pedestrian-detection-core'  # separate core Deployment; not used in the reported runs
 
 
 def open_text(folder, name):

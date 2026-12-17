@@ -1,0 +1,63 @@
+{
+  "timestamp_utc": "2026-12-15T01:11:28Z",
+  "tc_ms_one_way": 5.0,
+  "pods": {
+    "gnb-2": [
+      "mec-placement-pedestrian-detection-anchor-gnb-2-bb84dbdc7-wq5sv",
+      "172.16.40.128"
+    ],
+    "gnb-3": [
+      "mec-placement-pedestrian-detection-anchor-gnb-3-58f955cb9cpfm2w",
+      "172.16.40.0"
+    ],
+    "core-5g": [
+      "mec-placement-pedestrian-detection-anchor-core-7897455f56-72jxq",
+      "172.16.41.192"
+    ]
+  },
+  "before_tc_ms": {
+    "gnb2_to_gnb3": {
+      "median_ms": 0.827701500384137,
+      "mean_ms": 0.8275238025817089,
+      "min_ms": 0.5056500085629523,
+      "max_ms": 1.4480169920716435
+    },
+    "gnb2_to_core5g": {
+      "median_ms": 1.005728991003707,
+      "mean_ms": 1.0602918948279694,
+      "min_ms": 0.6389069894794375,
+      "max_ms": 1.905226003145799
+    },
+    "gnb2_to_gnb2_same_node": {
+      "median_ms": 0.22835751587990671,
+      "mean_ms": 0.2279172564158216,
+      "min_ms": 0.055293989134952426,
+      "max_ms": 0.890943018021062
+    }
+  },
+  "after_tc_ms": {
+    "gnb2_to_gnb3": {
+      "median_ms": 11.16759650176391,
+      "mean_ms": 11.095211352221668,
+      "min_ms": 10.490076005226001,
+      "max_ms": 11.409513012040406
+    },
+    "gnb2_to_core5g": {
+      "median_ms": 10.964681496261619,
+      "mean_ms": 11.003859905758873,
+      "min_ms": 10.467460000654683,
+      "max_ms": 11.63055098732002
+    },
+    "gnb2_to_gnb2_same_node": {
+      "median_ms": 0.22544949024450034,
+      "mean_ms": 0.2254059028928168,
+      "min_ms": 0.043773005018010736,
+      "max_ms": 0.8437399810645729
+    }
+  },
+  "added_rtt_median_ms": {
+    "gnb2_to_gnb3": 10.34,
+    "gnb2_to_core5g": 9.959,
+    "gnb2_to_gnb2_same_node": -0.003
+  }
+}

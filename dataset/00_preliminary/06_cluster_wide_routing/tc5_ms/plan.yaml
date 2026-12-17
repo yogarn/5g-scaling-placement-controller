@@ -1,0 +1,159 @@
+workload: pedestrian-detection
+vertical_mode: 'off'
+arms: null
+vertical_budget: null
+arm_budgets: null
+core_backend_replicas: null
+core_backend_replicas_by_arm: null
+core_counts_toward_budget: null
+budget_flag_semantics: null
+response_contract: detection
+response_log_schema_version: 1
+http_threads: 5
+workload_image_digest: sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269
+phase_transition: continuous
+comparison: placement
+scenario: mobility9
+mobility_direction: forward
+fixed_replicas: 9
+deschedule_interval_seconds: 30.0
+deschedule_min_score_improvement: 0.05
+autoscaler: none
+hpa_managed_bounds_by_arm: null
+placement_engine: go
+attribution_note: Fixed-replica placement comparison with HPA disabled in both arms.
+slo_ms: 150.0
+reporting_slo_ms: 150.0
+rt_target_factor: 1.0
+internal_rt_target_ms: 150
+effective_rt_metric_target_ms: null
+rt_metric_name: null
+rt_metric_unit: null
+rt_hpa_target_value: null
+schedule: 24:1:11:12,24:1:17:6,24:1:22:1,24:1:16:7,24:1:11:12,24:1:6:17,24:1:1:22
+phase_duration: 120.0
+long_run: false
+phase_durations_s:
+- 120.0
+- 120.0
+- 120.0
+- 120.0
+- 120.0
+- 120.0
+- 120.0
+hpa_behavior_profile: disabled
+hpa_scale_down: null
+method_order_requested: baseline-first
+method_order: &id001
+- baseline
+- proposed
+provenance:
+  core_git:
+    revision: c1b179355c713251c1ba17b3b5244b3faa8f9447
+    dirty: true
+  ue_git: null
+  kubernetes_server_version: null
+  kube_proxy_mode: null
+  workload_image: 10.34.211.140:30500/pedestrian-detection@sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269
+  workload_image_digest: sha256:5245d82fcec53c68db02844135a38eed05e7ee263b987571d38e16d1f4e0d269
+  method_order: *id001
+  radio_only_nodes: &id002 []
+  eligible_nodes: &id003
+  - gnb1
+  - gnb-2
+  - gnb-3
+  application_ingress_nodes: &id004
+    gnb-1: gnb1
+    gnb-2: gnb-2
+    gnb-3: gnb-3
+  application_ingress_ips: &id005
+    gnb-1: 10.34.211.157
+    gnb-2: 10.34.211.196
+    gnb-3: 10.34.210.3
+  placement_demand_source: upf
+  site_anchors: true
+latency_floor_ms: 0
+latency_floor_source: null
+latency_scaling_formula: null
+analysis_windows:
+  whole_phase: true
+  late_phase_seconds: 60
+  steady_state_assumed: false
+final_hold_seconds: 0
+node_restriction: null
+hpa_targets: null
+cpu_hpa_target: null
+prefer_close: false
+prefer_close_routing_only: false
+replica_bounds:
+  min: 9
+  max: 9
+pacing:
+  rps_per_ue: 5.0
+tc_ms: 5.0
+resource_measurement:
+  source: prometheus-cadvisor
+  scrape_interval_seconds: 15
+  rate_window_seconds: 60
+  freshness_seconds: 25
+  metrics_server_hpa_unchanged: true
+radio_only_nodes: *id002
+eligible_nodes: *id003
+application_ingress_nodes: *id004
+application_ingress_ips: *id005
+placement_demand_source: upf
+site_anchors: true
+site_anchor_nodes:
+  gnb-1: gnb1
+  gnb-2: gnb-2
+  gnb-3: gnb-3
+managed_replica_bounds:
+  min: 3
+  max: 3
+core_anchors: 3
+initial_replicas: 9
+active_total_replica_bounds:
+  min: 9
+  max: 9
+calibrated: false
+warning: offline preview only; image digest, dataset, resource sizes, and HPA target
+  require validation
+campaign_settings:
+  workload: pedestrian-detection
+  radio_only_gnb1: false
+  ue_host: member@10.34.211.6
+  ue_project: /home/member/skripsi_yoga/5g-mec-controller
+  inventory: /home/member/skripsi_yoga/5g-mec-controller/.private/ue-paper-24/inventory.yaml
+  nr_ue: /home/member/5g-ai-edge/ueransim/build/nr-ue
+  token: /home/member/.config/5g-mec/ue-telemetry-token
+  image: /home/member/skripsi_yoga/5g-mec-controller/apps/pedestrian-detection/images
+  site_node_ips: *id005
+  envoy_site_ports:
+    gnb-1: 31801
+    gnb-2: 31802
+    gnb-3: 31803
+  offloader_url: http://127.0.0.1:18086
+  offloader_token_file: /home/member/.config/5g-mec/ue-telemetry-token
+  min_replicas: 6
+  max_replicas: 18
+  core_backend_replicas: 3
+  core_counts_toward_budget: true
+  telemetry_url: http://10.34.211.140:31669/observations
+  schedule: 24:1:11:12,24:1:17:6,24:1:22:1,24:1:16:7,24:1:11:12,24:1:6:17,24:1:1:22
+  phase_duration: 120.0
+  rps_per_ue: 5.0
+  phase_transition: continuous
+  mobility_direction: forward
+  staircase: false
+  bounded_hpa_behavior: false
+  no_hpa: true
+  latency_floor_ms: 0
+  asymmetric_latency: false
+  rt_target_factor: 1.0
+  cpu_hpa_target: 80
+  prefer_close: false
+  prefer_close_routing_only: false
+  site_anchors: true
+  core_anchors: 3
+  rt_metric_name: ue_p90_latency_seconds
+  rt_metric_unit: seconds
