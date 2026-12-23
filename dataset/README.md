@@ -15,6 +15,7 @@ The data comes from a thesis testbed on SLO-aware autoscaling and traffic-aware 
 | `00_preliminary/04_eviction_threshold_sensitivity/` | Descheduler eviction threshold 0.05, 0.10 and none (0.00) | valid |
 | `00_preliminary/05_vertical_offloading/` | Experiments 02 and 03 with vertical offloading to the core node, 2 methods x 5 repetitions each | preliminary, not used for conclusions |
 | `00_preliminary/06_cluster_wide_routing/` | Experiment 02 routed by kube-proxy across the cluster (no Envoy), 5 ms and 10 ms link delay, 1 run per method | preliminary, not used in the thesis |
+| `00_preliminary/07_mirrored_hotspot/` | Experiment 03 with the hotspot at gNB-3 instead of gNB-2, 1 run per method | preliminary, not used in the thesis |
 
 Request logs are stored as `requests.jsonl.gz`. The three experiments are laid out as `experiment/method/repetition/`. Method folders are named after what runs, like the manifest folders in [deploy/final/README.md](../deploy/final/README.md). Files inside a run folder are unedited runner output, so they still use the runner's internal names:
 
