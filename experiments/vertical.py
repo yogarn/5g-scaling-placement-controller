@@ -60,6 +60,9 @@ def _offloader_request(url, *, token, method='GET', payload=None, timeout=5.0):
         return json.load(resp)
 
 
+# LOCAL-ONLY PATH, STEP 0 (runner side): before each placement or joint run the runner calls the offloader's
+# admin API (port 8086, bearer token): POST /reset {"mode": "local-only"}. That locks every site to the LOCAL
+# route. It then polls GET /status until all three Envoys have acknowledged that LOCAL route version.
 def reset_offloader(offloader_url, mode, *, token, wait_ack_seconds=10.0):
     """Reset all site routes to LOCAL, clear offloader state, and wait for Envoy epoch-matched ACK."""
     base = offloader_url.rstrip('/')

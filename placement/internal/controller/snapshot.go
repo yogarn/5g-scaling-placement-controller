@@ -43,6 +43,8 @@ func (c *Controller) listAllPods(ctx context.Context) ([]corev1.Pod, error) {
 	return list.Items, nil
 }
 
+// ambil pod dinamis aplikasi aja
+// sekalian bersihin temporary record yg udah ga perlu (udah punya node atau pod nya udah hilang)
 func (c *Controller) filterWorkloadPods(dep *appsv1.Deployment, allPods []corev1.Pod) ([]*corev1.Pod, error) {
 	var pods []*corev1.Pod
 	activeUIDs, boundUIDs := make(map[string]bool, len(allPods)), make(map[string]bool, len(allPods))
@@ -107,6 +109,8 @@ func (c *Controller) logReadinessIfChanged(dep *appsv1.Deployment, pods []*corev
 	}
 }
 
+// data cpu wajib lengkap, kalau ga: error, siklus ini batal
+// data request boleh kosong atau telat, nanti ditandai ga fresh
 func (c *Controller) queryNodeTelemetry(ctx context.Context) (map[string]float64, map[string]float64, map[string]bool, error) {
 	s := c.Settings
 	cpu, err := c.Prometheus.PerNode(ctx, s.CPUUtilizationQuery, s.EligibleNodes)
@@ -120,6 +124,8 @@ func (c *Controller) queryNodeTelemetry(ctx context.Context) (map[string]float64
 	return cpu, mobility, fresh, nil
 }
 
+// jumlahin requests semua pod per node, dari semua namespace
+// plus pod yg msh di temporary record, tanpa dihitung dobel
 func collectAllocatedResources(allPods []corev1.Pod, allocated map[string]map[string]float64, extra map[string]inFlightBinding) error {
 	seenBoundUIDs := make(map[string]bool)
 	for i := range allPods {
@@ -174,18 +180,22 @@ func (c *Controller) buildPolicyNodes(eligibleKNodes map[string]*corev1.Node, al
 }
 
 func (c *Controller) nodesSnapshot(ctx context.Context, allPods []corev1.Pod, extra map[string]inFlightBinding) ([]policy.Node, map[string]*corev1.Node, error) {
+	// baca prometheus: cpu, rps per node,apakah masih fresh juga
 	cpu, mobility, fresh, err := c.queryNodeTelemetry(ctx)
 	if err != nil {
 		return nil, nil, err
 	}
+	// get all node dari kubernetes api
 	nodeList, err := c.Client.CoreV1().Nodes().List(ctx, metav1.ListOptions{})
 	if err != nil {
 		return nil, nil, err
 	}
+	// convert hasil list kube ke map yg bisa dicari by node name
 	allNodes := make(map[string]*corev1.Node, len(nodeList.Items))
 	for i := range nodeList.Items {
 		allNodes[nodeList.Items[i].Name] = &nodeList.Items[i]
 	}
+	// pakai an-mec aja: gnb-1, gnb-2, dan gnb-3
 	allocated := make(map[string]map[string]float64, len(c.Settings.EligibleNodes))
 	eligibleKNodes := make(map[string]*corev1.Node, len(c.Settings.EligibleNodes))
 	for _, name := range c.Settings.EligibleNodes {
@@ -196,9 +206,12 @@ func (c *Controller) nodesSnapshot(ctx context.Context, allPods []corev1.Pod, ex
 		allocated[name] = make(map[string]float64)
 		eligibleKNodes[name] = kNode
 	}
+	// jumlahkan pod requests ke masing-masing node, termasuk yg sedang binding
+	// ini untuk fill used resource di masing-masing node
 	if err := collectAllocatedResources(allPods, allocated, extra); err != nil {
 		return nil, nil, err
 	}
+	// gabungin data resource dan mobility per node jadi satu
 	nodes, err := c.buildPolicyNodes(eligibleKNodes, allocated, cpu, mobility, fresh)
 	if err != nil {
 		return nil, nil, err

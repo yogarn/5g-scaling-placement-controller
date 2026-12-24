@@ -1,11 +1,3 @@
-"""Exclusive, journalled UERANSIM lifecycle. Run as root on the UE host.
-
-The lifecycle YAML contains a ``subscribers`` list. Each entry has ``gnb1``,
-``gnb2`` and ``gnb3`` mappings, each with ``config`` (an existing UERANSIM YAML
-path, relative to the lifecycle YAML) and ``ip`` (the expected IPv4 address).
-The three UERANSIM configs must have the same unique ``supi``. No credentials are
-stored in this journal. Recover an interrupted run with ``--recover STATE_DIR``.
-"""
 from __future__ import annotations
 
 import argparse
@@ -194,7 +186,6 @@ def _clean_ue_rules(ips):
         if source:
             rule = source[0]
             table = str(rule.get('table', ''))
-            # Numeric table IDs cannot prove which UERANSIM TUN installed the rule.
             if (not re.fullmatch(r'rt_uesimtun\d+', table) or
                     set(rule) - {'priority', 'src', 'table', 'protocol', 'action'} or
                     type(rule.get('priority')) is not int or rule.get('action', 'to_tbl') != 'to_tbl' or
@@ -264,7 +255,6 @@ def _cleanup(journal):
         except Exception as exc:
             errors.append(str(exc))
     if errors:
-        # Leave the journal recoverable; do not mark a partial cleanup complete.
         raise RuntimeError('owned UE cleanup failed: ' + '; '.join(errors))
     _record(journal, 'stopped', errors=[])
 
@@ -272,7 +262,6 @@ def _cleanup(journal):
 def recover_owned_ues(state_dir):
     _require_root()
     with _lock():
-        # Continuous runs use one independently recoverable journal per subscriber.
         for child in sorted(Path(state_dir).glob('ue-[0-9][0-9][0-9]/lifecycle.jsonl')):
             _cleanup(child)
         _cleanup(Path(state_dir) / 'lifecycle.jsonl')
@@ -301,6 +290,7 @@ class OwnedUELifecycle:
         self.closed = False
         self.processes = []
 
+    # ini buat nyalain UE baru setelah pindah gNB
     def switch_counts(self, total, n1, n2, n3):
         if self.closed:
             raise RuntimeError('lifecycle is closed')
@@ -310,10 +300,13 @@ class OwnedUELifecycle:
         for process in self.processes:
             process.wait()
         self.processes.clear()
+        # ensure gada nr-ue lain yg lagi jalan
         if (_other_ues(self._allowed_pids()) if self._allowed_pids else _other_ues()):
             raise RuntimeError('existing nr-ue process prevents exclusive ownership')
+        # ambil chosen config untuk UE dgn gNB tertentu
         chosen = [sites[0 if i < n1 else 1 if i < n1 + n2 else 2]
                   for i, sites in enumerate(self.subscribers[:total])]
+        # expected ip baru dari konfig gnb baru
         expected = {item['ip'] for item in chosen}
         links = _ip('addr', 'show')
         if expected & {a.get('local') for link in links for a in link.get('addr_info', [])}:
@@ -329,12 +322,16 @@ class OwnedUELifecycle:
             deadline = time.monotonic() + 35 + 2 * total
             for i, item in enumerate(chosen):
                 with (phase / f'ue-{i + 1}.log').open('ab') as log:
+                    # start nr-ue baru
                     proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '--exec-owned-ue', str(self.binary), item['config']], stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT)
                 self.processes.append(proc)
                 ticks, boot = _identity(proc.pid)
+                # catat pid nya biar bisa diterminate nanti
                 _record(self.journal, 'process_started', pid=proc.pid, start_ticks=ticks, boot_id=boot, ip=item['ip'])
+                # so it begins
                 proc.stdin.write(b'1')
                 proc.stdin.close()
+                # nunggu uesimtun nya up dan benar (hindari masalah regis, etc)
                 while True:
                     if any(p.poll() is not None for p in self.processes):
                         raise RuntimeError('owned nr-ue exited during registration')
@@ -360,6 +357,7 @@ class OwnedUELifecycle:
                 time.sleep(.3)
             if set(found) != expected:
                 raise RuntimeError('owned UE registration incomplete')
+            # atur default routing, supaya reqeusts flow lgsg via uesimtun
             rules = _ip('rule', 'show')
             routes = _ip('route', 'show', 'table', 'all')
             used = {str(r.get('table')) for r in rules + routes}
@@ -409,7 +407,6 @@ class OwnedUELifecycle:
 
 
 def plan_assignments(previous, counts):
-    """Keep the same subscribers at their sites whenever the target permits it."""
     if len(counts) != 3 or any(type(n) is not int or n < 0 for n in counts) or sum(counts) < 1:
         raise ValueError('expected three nonnegative UE counts with a positive total')
     remaining = list(counts)
@@ -428,7 +425,6 @@ def plan_assignments(previous, counts):
 
 
 class ContinuousUELifecycle:
-    """Own one lock and per-subscriber sessions; never restart an unchanged UE."""
 
     def __init__(self, state_dir, config_file, binary):
         _require_root()
@@ -452,26 +448,32 @@ class ContinuousUELifecycle:
     def _owned_pids(self):
         return {p.pid for child in self.children.values() for p in child.processes}
 
+    # dirijen yang nentuin siapa UE yang pindah
     def reconcile(self, target, before_change=lambda index: None, after_change=lambda index, session: None):
         if self.closed:
             raise RuntimeError('lifecycle is closed')
         if set(target) != set(range(len(target))) or len(target) > len(self.subscribers) or any(s not in (0, 1, 2) for s in target.values()):
             raise ValueError('invalid subscriber assignment')
+        # site lama dibandingin dgn site baru, berurutan
+        # termasuk UE baru masuk, UE yang pindah ke site lain, dan yang keluar
         changed = sorted(i for i in set(self.assignments) | set(target)
                          if self.assignments.get(i) != target.get(i))
-        # Drain only affected subscribers; all other pacers remain active.
         for index in changed:
+            # tunggu requests dari UE yg skrg done dulu, bersihin dulu sblm start baru
             before_change(index)
+        # pindahin UE yang perlu pindah satu per satu
         for index in changed:
             child = self.children.get(index)
             if index not in target:
                 if child is not None:
+                    # matiin UE yang lama
                     _cleanup(child.journal)
                     for proc in child.processes:
                         proc.wait()
                     child.processes.clear()
                 self.sessions.pop(index, None)
                 self.assignments.pop(index, None)
+                # trigger after transition
                 after_change(index, None)
                 continue
             if child is None:
@@ -483,9 +485,11 @@ class ContinuousUELifecycle:
             site = target[index]
             split = [0, 0, 0]
             split[site] = 1
+            # switch UE ke gNB baru
             attached = child.switch_counts(1, *split)[site][0]
             self.sessions[index] = {**attached, 'site': site, 'ue_index': index}
             self.assignments[index] = site
+            # trigger after transition
             after_change(index, self.sessions[index])
         _record(self.journal, 'ready', assignments=self.assignments)
         return dict(self.sessions)

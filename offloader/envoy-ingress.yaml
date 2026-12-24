@@ -29,6 +29,8 @@ data:
                   typed_config:
                     "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
                     stat_prefix: mec_ingress_gnb1
+                    # LOCAL-ONLY PATH, STEP 5: the route is not written here. Envoy fetches route-gnb-1 from the offloader
+                    # (cluster offloader_xds below) by POSTing to /v3/discovery:routes every second (refresh_delay).
                     rds:
                       route_config_name: route-gnb-1
                       config_source:
@@ -57,6 +59,9 @@ data:
                         socket_address:
                           address: vertical-offloader.placement.svc.cluster.local
                           port_value: 8085
+        # LOCAL-ONLY PATH, STEP 8: the cluster that user requests go to in local-only mode. Its members are not listed
+        # here either: Envoy fetches the list 'local-gnb-1' (ready Pods on gnb1) by POSTing to /v3/discovery:endpoints
+        # every second, and spreads requests over them round robin, one request at a time.
         - name: local_backend
           type: EDS
           lb_policy: ROUND_ROBIN
@@ -119,6 +124,7 @@ spec:
         mec-component: envoy-ingress
         mec-site: gnb-1
     spec:
+      # LOCAL-ONLY PATH, STEP 8: this Envoy runs only on node gnb1.
       nodeSelector:
         kubernetes.io/hostname: gnb1
       containers:
@@ -161,6 +167,8 @@ metadata:
   name: mec-envoy-gnb-1
   namespace: services
 spec:
+  # LOCAL-ONLY PATH, STEP 8: UEs of gNB-1 send to <gnb1 IP>:31801. This Service selects only the Envoy Pod of
+  # gnb-1 (app: mec-envoy-gnb-1), so wherever the packet enters, it reaches the gnb-1 Envoy.
   type: NodePort
   externalTrafficPolicy: Local
   selector:

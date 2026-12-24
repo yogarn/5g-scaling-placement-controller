@@ -3,6 +3,7 @@ from offloader.spread import retry_wait_seconds
 from offloader.state import DecisionEvent, SiteState
 
 
+# LOCAL-ONLY PATH, STEP 4: force the site's desired route to LOCAL (only logs an event if it was not LOCAL already).
 def apply_local_only(policy, st: SiteState, now: float, events: list[DecisionEvent]):
     """Lock a site to LOCAL while the offloader is in local-only mode."""
     if st.desired_route != 'LOCAL':

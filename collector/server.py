@@ -25,7 +25,6 @@ from collector.sessions import fetch, join_sessions, map_upf_sessions, parse_upf
 
 
 def _parse_observation(obs) -> tuple:
-    """Validate and normalize one incoming observation JSON payload."""
     if not isinstance(obs, dict):
         raise ValueError()
     traffic_class = obs.get('traffic_class', 'user')
@@ -64,7 +63,6 @@ def _parse_observation(obs) -> tuple:
 
 
 class Collector:
-    """Thread-safe sliding-window store for UE observations and SMF/AMF session mappings."""
 
     def __init__(self, settings: dict, clock=time.monotonic, wall_clock=time.time):
         self.settings = settings
@@ -80,18 +78,18 @@ class Collector:
         self.ingested = self.rejected = self.overflow = self.probe_ingested = self.sample_seq = 0
         self._node_to_site = {node: site for site, node in self.settings['site_nodes'].items()}
 
+    # map ip UE dari smf ke upf nya per detik
     def refresh(self):
         smf = fetch(self.settings['smf_url'])
         upf_mapping = map_upf_sessions(smf, self.settings['upf_nodes'])
         with self.lock:
             self.upf_mapping, self.upf_mapping_time = upf_mapping, self.clock()
-        # Legacy gNB map, kept for the per-gNB metrics. Placement and scaling
-        # only use the UPF map above.
         amf = fetch(self.settings['amf_url'])
         mapping = join_sessions(smf, amf, self.settings['gnb_nodes'])
         with self.lock:
             self.mapping, self.mapping_time = mapping, self.clock()
 
+    # hapus sampel lama aja yang udah out of window (15s)
     def evict_expired(self, now: float):
         cutoff = now - self.settings['window_seconds']
         while self.samples and self.samples[0][0] <= cutoff:
@@ -114,6 +112,9 @@ class Collector:
                 return 'local'
         return 'unknown'
 
+    # ini buat nerima data telemetry dari UE
+    # map its ip to corresponding upf
+    # simpan sekali ke samples; p90 dan porsi requests dihitung dari sini pas prometheus scrape
     def ingest(self, observation) -> bool:
         try:
             traffic_class, ip, duration, success, raw_site, raw_route, server_node, timed_out = _parse_observation(observation)
@@ -164,6 +165,8 @@ class Collector:
             now, mapping_time, counts = self.clock(), self.mapping_time, Counter(self.mapping.values())
         return build_sessions_snapshot(counts, mapping_time, now, self.settings)
 
+    # ini get data placement 5s terakhir
+    # untuk keperluan porsi requests scheduler
     def placement_metrics(self) -> str:
         with self.lock:
             now = self.clock()
@@ -172,6 +175,8 @@ class Collector:
             recent = [(row[3], row[4]) for row in self.samples if row[0] > cutoff]
         return render_placement_metrics(recent, self.settings)
 
+    # ini get data requests 15s terakhir
+    # untuk keperluan p90
     def metrics(self) -> str:
         with self.lock:
             now = self.clock()
@@ -212,7 +217,6 @@ def _read_observation_body(handler) -> dict:
 
 
 def make_handler(collector: Collector, token: str):
-    """Build HTTP request handler exposing collector read endpoints and authenticated /observations."""
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = 'HTTP/1.1'
@@ -255,7 +259,6 @@ def make_handler(collector: Collector, token: str):
 
 
 class TelemetryHTTPServer(ThreadingHTTPServer):
-    # UEs can open connections together at a phase transition.
     request_queue_size = 128
 
 

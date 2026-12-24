@@ -11,7 +11,6 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Settings mirrors config.yaml for the Go scheduler and descheduler components.
 type Settings struct {
 	Manifest                  string   `yaml:"manifest"`
 	Namespace                 string   `yaml:"namespace"`
@@ -32,7 +31,6 @@ type Settings struct {
 	SchedulerIntervalSeconds  float64  `yaml:"scheduler_interval_seconds"`
 }
 
-// LoadSettings decodes repo-authored config.yaml directly into Settings with defaults.
 func LoadSettings(path string) (*Settings, error) {
 	absPath, err := filepath.Abs(path)
 	if err != nil {
@@ -74,7 +72,6 @@ func LoadSettings(path string) (*Settings, error) {
 	return s, nil
 }
 
-// WorkloadIdentity extracts (namespace, name) from the single Deployment in manifest.
 func WorkloadIdentity(manifestPath, configuredNamespace string) (string, string, error) {
 	f, err := os.Open(manifestPath)
 	if err != nil {

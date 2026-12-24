@@ -1,9 +1,3 @@
-"""Run the matched gNB3-hotspot campaign from core, including remote UEs and plots.
-
-Orchestrates campaign execution (preflight, workload/HPA/placement setup, remote
-UE traffic runner, artifact collection, and plotting) while re-exporting profile,
-manifest, CLI, and vertical helpers from their dedicated submodules.
-"""
 import argparse
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -142,7 +136,6 @@ from experiments.vertical import (
 
 
 class RunnerProgress:
-    """Relay complete remote log lines while retaining the current phase."""
 
     def __init__(self, path, method):
         self.path, self.method = path, method
@@ -205,7 +198,6 @@ def remote_settings(settings):
 
 
 def check_result_name(settings, name):
-    """Reject collisions before active preflight, without creating either directory."""
     root = ROOT / 'results' / name
     try:
         root.lstat()
@@ -219,7 +211,6 @@ def check_result_name(settings, name):
               'except FileNotFoundError: sys.exit(0)\n'
               'else: sys.exit(17)\n')
     args = remote(settings, ['.venv/bin/python', '-c', script, f'results/{name}'])
-    # Keep SSH errors distinct from a positive remote existence check.
     result = subprocess.run(args, text=True, capture_output=True, check=False)
     if result.returncode == 17:
         raise FileExistsError(f'Campaign name already exists on UE host {settings["ue_host"]}: '
@@ -283,7 +274,6 @@ def load(path):
 
 
 def _pod_nodes(namespace):
-    """Return formatted '<pod>@<node> (<phase>)' entries for pods in namespace."""
     pods = json.loads(kube('-n', namespace, 'get', 'pods', '-o', 'json', capture_output=True, text=True).stdout)
     entries = []
     for pod in pods.get('items', []):
@@ -338,7 +328,6 @@ def prerequisites(settings):
 
 
 def connectivity_probe(settings):
-    """Check a temporary app/NodePort without touching campaign or shared workloads."""
     probe_id = 'mec-preflight-' + uuid.uuid4().hex[:12]
     documents = [d for d in yaml.safe_load_all(workload_manifest(selected_workload(settings)).read_text()) if d]
     app = workload_identity(selected_workload(settings))
@@ -375,8 +364,12 @@ def connectivity_probe(settings):
 
 
 def reset(workload='pedestrian-detection'):
-    """Delete only the selected experiment app and its HPAs."""
+    # semua hasil eksperimen sblmnya dimatiin dulu, termasuk:
+    # app workloadnya
     app = workload_identity(workload)
+    # hpa untuk scaling
+    # perlu dihapus karena hpa target by name
+    # scheduler ga perlu, karena target by schedulerName di manifest deployment
     kube('-n', NAMESPACE, 'delete', 'hpa/' + app + '-baseline',
          'hpa/' + app + '-proposed',
          'hpa/' + app + '-cross-slo-hpa',
@@ -392,7 +385,6 @@ def reset(workload='pedestrian-detection'):
 
 
 def set_prefer_close_zones(nodes):
-    """Save node zones and label each node as its own zone for PreferClose."""
     original = {}
     try:
         for name in nodes:
@@ -446,7 +438,6 @@ def transfer(settings, campaign, method, output):
     with archive.open('xb') as stream:
         command(remote(settings, ['sudo', '-n', 'tar', '-C', source, '-czf', '-',
                                   method, f'{method}-runner.log']), stdout=stream)
-    # This archive is produced by our runner, but never trust path traversal or links.
     with tarfile.open(archive) as stream:
         for member in stream.getmembers():
             if member.name.startswith('/') or '..' in Path(member.name).parts or member.issym() or member.islnk():
@@ -468,7 +459,6 @@ def transfer(settings, campaign, method, output):
 
 def _prepare_floor_adapter(root, floor_ms, unit='seconds', asymmetric_target_ms=None,
                            baseline_cpu_rules=None):
-    """Install the selected rule before either method; no workload or traffic here."""
     current = get('configmap', 'prometheus-adapter-config', PLACEMENT_NAMESPACE)
     desired = _floor_adapter_config(
         floor_ms, current, unit=unit, asymmetric_target_ms=asymmetric_target_ms,
@@ -482,20 +472,15 @@ def _prepare_floor_adapter(root, floor_ms, unit='seconds', asymmetric_target_ms=
     desired_cfg = yaml.safe_load(desired['data']['config.yaml'])
     changed = current_cfg != desired_cfg
     if changed:
-        # Merge just this data key: preserve live metadata, binaryData and other keys.
         patch = json.dumps({'metadata': {'resourceVersion': current['metadata']['resourceVersion']},
                             'data': {'config.yaml': desired['data']['config.yaml']}})
         kube('-n', PLACEMENT_NAMESPACE, 'patch', 'configmap', 'prometheus-adapter-config',
              '--type=merge', '-p', patch)
     try:
-        # Also reload when the rule already exists: a prior ConfigMap edit may
-        # not yet have reached a running adapter process.
         kube('-n', PLACEMENT_NAMESPACE, 'rollout', 'restart', 'deployment/prometheus-adapter')
         kube('-n', PLACEMENT_NAMESPACE, 'rollout', 'status', 'deployment/prometheus-adapter', '--timeout=120s')
     except (OSError, subprocess.SubprocessError):
         if changed:
-            # Restore the prior query config if the adapter cannot start. Abort
-            # the campaign even if the rollback succeeds; no traffic has begun.
             kube('-n', PLACEMENT_NAMESPACE, 'patch', 'configmap', 'prometheus-adapter-config',
                  '--type=merge', '-p', json.dumps({'data': {'config.yaml': current['data']['config.yaml']}}))
             kube('-n', PLACEMENT_NAMESPACE, 'rollout', 'restart', 'deployment/prometheus-adapter')
@@ -574,7 +559,6 @@ def _collect_live_provenance(settings):
 
 
 def _query_external_latency_metric(allow_not_found=False, metric_name='ue_p90_latency_seconds'):
-    """Query the selected raw or floor-adjusted latency metric via prometheus-adapter."""
     path = f'/apis/external.metrics.k8s.io/v1beta1/namespaces/{NAMESPACE}/{metric_name}?labelSelector=job%3Due-telemetry'
     try:
         raw = kube('get', '--raw', path, capture_output=True, text=True).stdout
@@ -591,7 +575,6 @@ def _query_external_latency_metric(allow_not_found=False, metric_name='ue_p90_la
 
 
 def _query_external_metric(metric_name, allow_not_found=False):
-    """Query a namespace-scoped external metric without a label selector."""
     path = f'/apis/external.metrics.k8s.io/v1beta1/namespaces/{NAMESPACE}/{metric_name}'
     try:
         raw = kube('get', '--raw', path, capture_output=True, text=True).stdout
@@ -608,15 +591,12 @@ def _query_external_metric(metric_name, allow_not_found=False):
 
 
 def _wait_external_metric_ready(metric_name, *, arm_name='baseline', timeout=45, poll_interval=3):
-    """Wait for prometheus-adapter to expose metric_name with a value before HPA creation."""
     deadline = time.monotonic() + timeout
     last_error = None
     while True:
         try:
             items = _query_external_metric(metric_name, allow_not_found=True)
         except subprocess.CalledProcessError as exc:
-            # Right after the adapter restart the aggregated API can briefly answer 503 (ServiceUnavailable)
-            # while the APIService switches to the new Pod; keep polling until the deadline.
             items, last_error = None, ((exc.stderr or '') + (exc.stdout or '')).strip()
         if items and any(item.get('value') is not None for item in items):
             return items
@@ -630,7 +610,6 @@ def _wait_external_metric_ready(metric_name, *, arm_name='baseline', timeout=45,
 
 
 def check_node_capacity(node_name, manifest_path, max_replicas, workload_app=None):
-    """Fail clearly before traffic if node_name cannot fit max_replicas of manifest_path."""
     docs = [d for d in yaml.safe_load_all(Path(manifest_path).read_text()) if d]
     deployments = [d for d in docs if d.get('kind') == 'Deployment']
     if len(deployments) != 1:
@@ -675,7 +654,6 @@ def check_node_capacity(node_name, manifest_path, max_replicas, workload_app=Non
 
 
 def verify_incluster_components(autoscaler, placement_engine, comparison='full'):
-    """Verify required in-cluster HPA external metrics adapter and Go placement Deployment are ready."""
     if autoscaler == 'hpa':
         adapter = get('deployment', 'prometheus-adapter', PLACEMENT_NAMESPACE)
         if adapter['spec'].get('replicas') != 1 or adapter.get('status', {}).get('readyReplicas') != 1:
@@ -695,8 +673,6 @@ def verify_incluster_components(autoscaler, placement_engine, comparison='full')
                                     capture_output=True, text=True).stdout)
         if discovery.get('kind') != 'APIResourceList':
             raise RuntimeError('external.metrics.k8s.io discovery did not return APIResourceList')
-        # Probe ue_p90_latency_seconds directly; NotFound is tolerated only when telemetry is idle,
-        # whereas 5xx/adapter configuration errors (e.g. missing namespaced: false) fail preflight.
         _query_external_latency_metric(allow_not_found=True)
     if comparison != 'scaling' and placement_engine == 'go':
         placement_dep = get('deployment', 'placement-controller', PLACEMENT_NAMESPACE)
@@ -705,7 +681,6 @@ def verify_incluster_components(autoscaler, placement_engine, comparison='full')
 
 
 def _wait_initial_replicas_ready(app, expected_replicas, method=None, timeout=180):
-    """Wait for deployment rollout and verify at least expected_replicas are ready."""
     prefix = f'{method}: ' if method else ''
     try:
         kube('-n', NAMESPACE, 'rollout', 'status', 'deployment/' + app, f'--timeout={timeout}s')
@@ -727,7 +702,6 @@ def _wait_initial_replicas_ready(app, expected_replicas, method=None, timeout=18
 
 
 def _wait_site_anchor_endpoints(app, timeout=60, *, edge_only=False, site_nodes=SITE_NODES):
-    """Verify the common Service has a ready anchor at each application ingress."""
     expected = {node: f'{app}-anchor-{site}-' for site, node in _site_anchor_nodes(edge_only, site_nodes).items()}
     deadline = time.monotonic() + timeout
     while True:
@@ -750,6 +724,7 @@ def _wait_site_anchor_endpoints(app, timeout=60, *, edge_only=False, site_nodes=
         time.sleep(2)
 
 
+# start of each experiment
 def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, debug=False,
                comparison='full',
                autoscaler='hpa', placement_engine='go', deschedule_interval=None, fixed_replicas=None, min_replicas=None,
@@ -757,6 +732,7 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                min_improvement=None):
     if placement_engine not in PLACEMENT_ENGINES:
         raise ValueError(f'placement_engine must be one of {PLACEMENT_ENGINES}')
+    # ini bikin folder dulu untuk results nya
     arm_name = output_name or method
     output = root / arm_name
     output.mkdir()
@@ -807,15 +783,16 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
     incluster_go = comparison != 'scaling' and placement_engine == 'go' and method_scheduler(method) == 'proposed'
     method_start_dt = datetime.now(timezone.utc)
     method_start_iso = method_start_dt.strftime('%Y-%m-%dT%H:%M:%SZ')
+    # ini fungsinya untuk otomasi apply manifest
+    # yg diapply bisa controller, hpa, dan juga pods workload nya
     try:
         with (output / 'controller.log').open('x') as control_log, (output / 'sampler.log').open('x') as sampler_log, (output / 'runner-ssh.log').open('x') as runner_log:
             try:
-                # Native timers are cluster-wide; archive before deployment so
-                # initial scheduler observations have a counter baseline.
                 command([sys.executable, '-m', 'utils.control_overhead', 'snapshot', output / 'control-overhead.jsonl'])
                 processes.append(subprocess.Popen(
                     [sys.executable, '-u', '-m', 'utils.control_overhead', 'sample', str(output / 'control-overhead.jsonl')],
                     stdout=sampler_log, stderr=subprocess.STDOUT, start_new_session=True))
+                # ini untuk deploy custom schedulernya
                 if incluster_go:
                     cm = _render_incluster_placement_configmap(config, config['manifest'])
                     cm_path = output / 'placement-configmap.yaml'
@@ -827,15 +804,19 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                     placement_dep = get('deployment', 'placement-controller', PLACEMENT_NAMESPACE)
                     if placement_dep.get('status', {}).get('readyReplicas') != 1:
                         raise RuntimeError('placement/placement-controller is not ready before workload deployment')
+                # ini deploy anchors per site AN, kalau butuh
                 if settings.get('site_anchors'):
                     anchor_sites = _site_anchor_nodes(settings.get('edge_only', False), _site_nodes(settings))
                     for node in anchor_sites.values():
                         check_node_capacity(node, config['manifest'], 1)
                     kube('apply', '-f', str(root / 'site-anchors.yaml'))
                     for site in anchor_sites:
+                        # tunggu sampai replica nya ready dulu baru lanjut
                         _wait_initial_replicas_ready(f'{app}-anchor-{site}', 1, method=method)
+                # ini deploy workload manifestnya
                 if vertical_active or hpa_path is not None or settings.get('no_hpa', False):
                     kube('apply', '-f', config['manifest'])
+                # ini deploy HPA juga kalau di experiment itu butuh
                 if hpa_path is not None:
                     if method_autoscaler(method) == 'baseline' and (
                         comparison == 'scaling' or (comparison == 'full' and settings.get('site_anchors', False))
@@ -845,6 +826,8 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                         else:
                             n_fixed = (vertical_budget.fixed_replicas if vertical_budget is not None
                                        else len(_site_anchor_nodes(settings.get('edge_only', False), _site_nodes(settings))))
+                        # tunggu external metrics cpu dari adapter bisa dipakai juga
+                        # slo based ga di cek, karena di awal blm ada requests, p90 juga tdk bisa disimpulkan
                         _wait_external_metric_ready(_baseline_cpu_metric_name(n_fixed), arm_name=arm_name)
                     kube('apply', '-f', hpa_path)
                 seed_managed = (
@@ -861,6 +844,7 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                     _wait_site_anchor_endpoints(app, edge_only=settings.get('edge_only', False), site_nodes=_site_nodes(settings))
                 port = service['spec']['ports'][0]['nodePort']
                 offloader_token = None
+                # ini ambil url kalau misal via envoy (exp. 2 dan exp. 3) local only
                 if vertical_active:
                     offloader_url = settings.get('offloader_url')
                     envoy_ports = settings.get('envoy_site_ports')
@@ -885,6 +869,7 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                     )
                     site_urls = {site: f'http://{address}:{envoy_ports[site]}/detect'
                                  for site, address in settings['site_node_ips'].items()}
+                # ini akses langsung via nodeport ke core-5g
                 else:
                     site_urls = {site: f'http://{address}:{port}/detect'
                                  for site, address in settings['site_node_ips'].items()}
@@ -894,6 +879,9 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                 if seed_managed:
                     preflight.append('--allow-zero-replicas')
                 command(preflight)
+                # prep command untuk monitor di core-5g
+                # ini untuk monitor pod, termasuk nama, node, phase, ready atau engga, kapan dibuat/jalan, restart, etc
+                # jalan setiap 5s, record ke metrics.jsonl
                 sampler_cmd = [sys.executable, '-u', '-m', 'utils.monitor_resources', 'sample',
                                str(output / 'metrics.jsonl'), '--namespace', NAMESPACE, '--app', app, '--pods-only']
                 if vertical_active:
@@ -901,8 +889,13 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                 sampler = subprocess.Popen(sampler_cmd, stdout=sampler_log, stderr=subprocess.STDOUT, start_new_session=True)
                 processes.append(sampler)
                 if hpa_path is not None:
+                    # prep command untuk monitor di core-5g juga
+                    # record current_replicas, desired_replicas, nilai metrik skrg, target, etc
+                    # dicatat di hpa-status.jsonl
                     hpa_sampler = subprocess.Popen([sys.executable, '-u', '-m', 'utils.monitor_resources', 'hpa-sample', str(output / 'hpa-status.jsonl'), '--namespace', NAMESPACE, '--hpa', f'{app}-{method}'], stdout=sampler_log, stderr=subprocess.STDOUT, start_new_session=True)
                     processes.append(hpa_sampler)
+                # ini kemudian start UE runner di 10.34.211.6
+                # runner nya loh ya, bukan UE nya
                 payload = remote_settings(settings) | {'campaign': campaign, 'method': method, 'output_name': arm_name, 'site_urls': site_urls,
                            'schedule': settings['schedule'], 'duration': settings['phase_duration'],
                            'phase_transition': settings.get('phase_transition', 'continuous')}
@@ -914,10 +907,12 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                 progress = RunnerProgress(output / 'runner-ssh.log', method)
                 verified = False
                 deadline = time.monotonic() + 90
+                # ini tugasnya sbg watchdog untuk monitor run aja
+                # run setiap 10s, untuk lihat progress run skrg
+                # kalau something bad happens, abort run, never use broken data
                 while ue.poll() is None:
                     progress.poll()
                     if seed_managed and progress.traffic_started:
-                        # A native HPA with a positive minimum stays inactive at zero.
                         kube('-n', NAMESPACE, 'scale', f'deployment/{app}', '--current-replicas=0',
                              f'--replicas={config["min_replicas"]}')
                         seed_managed = False
@@ -945,6 +940,7 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                             raise RuntimeError('no valid active telemetry within 90 seconds')
                     time.sleep(10)
                 progress.poll(final=True)
+                # kalau selama run ada error, misal karena komponen crash etc, raise error
                 if ue.returncode != 0:
                     raise RuntimeError(f'UE workload failed ({ue.returncode}); see runner-ssh.log')
                 if not verified:
@@ -954,7 +950,10 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                     if placement_dep.get('status', {}).get('readyReplicas') != 1:
                         raise RuntimeError('placement/placement-controller became unready during traffic')
                 completed = True
+            # ini kalau udahan experimentnya
+            # eksperimen selesai, stop recorder, dan transfer data
             finally:
+                # ambil log custom scheduler
                 if incluster_go:
                     try:
                         kube('-n', PLACEMENT_NAMESPACE, 'logs', 'deployment/placement-controller',
@@ -963,12 +962,14 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                         control_log.write(f'failed to fetch in-cluster placement-controller logs: {exc}\n')
                 primary_error = sys.exc_info()[1]
                 errors = []
+                # matiin UE runner semisal berhenti/crash di tengah
                 if remote_started and not completed:
                     try:
                         command(remote(settings, ['sudo', '-n', '.venv/bin/python', '-m', 'experiments.campaign_ue', 'stop', '--campaign', campaign, '--method', arm_name]))
                         ue.wait(timeout=100)
                     except (OSError, subprocess.SubprocessError) as exc:
                         errors.append(f'UE cleanup failed: {exc}')
+                # ini buat matiin recorder
                 for process in reversed(processes):
                     try:
                         stop_process(process)
@@ -979,6 +980,7 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                     if primary_error is None:
                         raise RuntimeError(message)
                     print(f'ERROR: {message}', file=sys.stderr, flush=True)
+    # ini setelah selesai juga ambil snapshot kondisi cluster setelahnya
     finally:
         resource_uids = set()
         try:
@@ -1037,6 +1039,8 @@ def run_method(settings, campaign, root, method, delay, slo_ms, max_replicas, de
                     restore_core_pool=restore_core_pool,
                     raise_on_error=completed,
                 )
+    # transfer dan summarize data dari recorder dan UE
+    # setelah transfer, hash juga dibandingin untuk ensure integrity dari datanya
     transfer(settings, campaign, arm_name, output)
     from utils.cadvisor_resources import (
         DEFAULT_FRESHNESS_S,
@@ -1164,7 +1168,6 @@ def main(argv=None):
     if args.slo_ms is not None and (not math.isfinite(args.slo_ms) or args.slo_ms <= 0):
         parser.error('--slo-ms must be finite and positive')
     if args.rt_target_factor is None:
-        # Placement comparisons give both methods the same SLO autoscaler, so no headroom factor applies.
         args.rt_target_factor = (DEFAULT_RT_TARGET_FACTOR
                                  if args.autoscaler == 'hpa' and args.comparison != 'placement' else 1.0)
     if not math.isfinite(args.rt_target_factor) or not 0 < args.rt_target_factor <= 1:
@@ -1247,7 +1250,6 @@ def main(argv=None):
     if args.proposed_scale_down_period_seconds is not None:
         settings['proposed_scale_down_period_seconds'] = args.proposed_scale_down_period_seconds
     if args.workload is not None:
-        # Separate config and an explicit SLO prevent accidental reuse of legacy defaults.
         if args.config == str(ROOT / 'experiments/campaign.yaml') or args.slo_ms is None:
             parser.error('pedestrian workload requires a separate --config and explicit --slo-ms after calibration')
         if '/face-detection/' in settings['image']:
@@ -1308,7 +1310,6 @@ def main(argv=None):
         except ValueError as exc:
             parser.error(str(exc))
     if not vertical_active and args.fixed_replicas is None:
-        # Feed the resolved default into manifests as well as metadata.
         args.min_replicas = min_replicas
     proposed_latency_target = {
         'type': 'latency_p90_ms' if args.autoscaler == 'hpa' else 'controller_latency_p90_ms',
@@ -1695,7 +1696,6 @@ def main(argv=None):
         if args.check:
             return
         root = ROOT / 'results' / args.campaign
-        # Recheck after preflight in case another process reserved the name.
         check_result_name(settings, args.campaign)
         root.mkdir(parents=True, exist_ok=False)
         shared_metadata['provenance'] = shared_metadata['provenance'] | _collect_live_provenance(settings)
@@ -1820,9 +1820,17 @@ def main(argv=None):
                 else:
                     print(f'Plots skipped: arms={args.arms} is a partial run.', flush=True)
             else:
+                #===============================================
+                #
+                # START untuk setiap method yang akan di run
+                #
+                #===============================================
                 for method in method_order:
                     print(f'=== {method.upper()} ===', flush=True)
+                    # reset dlu workload yang masih ada
+                    # biar ga ngotorin cluster dan ganggu eksperimen
                     reset(workload)
+                    # setelah di reset, baru lanjut run method, one at a time
                     run_method(settings, args.campaign, root, method, delay, slo_ms,
                                cli_max_replicas if vertical_active else max_replicas, args.debug,
                                args.comparison,

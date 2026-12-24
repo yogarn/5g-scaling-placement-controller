@@ -1,9 +1,3 @@
-"""Closed-loop HTTP workload over existing UE source addresses; no UE lifecycle management.
-
-Run `python -m benchmark.client --help` for the CLI. Output is newline-delimited
-JSON, exclusively created: phase_start, request, and phase_end records in order.
-"""
-
 import argparse
 import http.client
 import ipaddress
@@ -27,7 +21,6 @@ RESPONSE_LOG_LIMIT = 1024 * 1024
 
 
 def detection_response_error(payload):
-    """Validate the application contract, not the accuracy of its detections."""
     if not isinstance(payload, dict) or 'error' in payload:
         return 'expected a detection object without an error field'
     if 'person_count' in payload:
@@ -203,7 +196,6 @@ def attempt(url, method, body, headers, source, timeout, *, response_contract='h
     duration_ms = (time.monotonic() - clock) * 1000
     transport_error = error
     http_success = error is None and status is not None and 200 <= status < 300
-    # All decoding, validation and serialization happen after the network timer.
     payload = None
     parse_error = None
     truncated = raw_body is not None and len(raw_body) > RESPONSE_LOG_LIMIT
@@ -269,7 +261,6 @@ def run(args):
     telemetry = telemetry_config(getattr(args, 'telemetry_url', None), getattr(args, 'telemetry_token_file', None))
     body = args.body.encode('utf-8') if args.body is not None else None
     lock = threading.Lock()
-    # Exclusive creation prevents accidentally destroying a previous experiment.
     with Path(args.output).open('x', encoding='utf-8') as output:
         def emit(record):
             with lock:

@@ -1,4 +1,3 @@
-"""Open5GS SMF/AMF session polling and UE-IP-to-node mapping."""
 from collections import Counter
 import ipaddress
 import json
@@ -7,7 +6,6 @@ from urllib.request import urlopen
 
 
 def parse_upf_host(addr) -> str | None:
-    """Extract and normalize an IP literal from an optional host:port or [ipv6]:port string."""
     if not isinstance(addr, str) or not addr or addr != addr.strip():
         return None
     port = None
@@ -31,9 +29,9 @@ def parse_upf_host(addr) -> str | None:
     except ValueError:
         return None
 
-
+# get active session; map ip UE ke node tempat upf nya
+# nama node dipakai scheduler buat cocokin request dgn node kubernetes
 def map_upf_sessions(smf: dict, upf_nodes: dict[str, str]) -> dict[str, str]:
-    """Map unambiguous active UE IPv4 addresses to their N3 UPF Kubernetes node."""
     if not isinstance(smf, dict) or not isinstance(smf.get('items'), list):
         raise ValueError('invalid session response')
     candidates: dict[str, list[str | None]] = {}
@@ -59,7 +57,6 @@ def map_upf_sessions(smf: dict, upf_nodes: dict[str, str]) -> dict[str, str]:
 
 
 def join_sessions(smf: dict, amf: dict, nodes: dict[int, str]) -> dict[str, str]:
-    """Join SMF PDU sessions with AMF UE attachments by SUPI to map UE IP -> gNB node."""
     if (not isinstance(smf, dict) or not isinstance(smf.get('items'), list)
             or not isinstance(amf, dict) or not isinstance(amf.get('items'), list)):
         raise ValueError('invalid session response')
@@ -96,7 +93,6 @@ def join_sessions(smf: dict, amf: dict, nodes: dict[int, str]) -> dict[str, str]
 
 
 def fetch(url: str) -> dict:
-    """Fetch an Open5GS SMF/AMF JSON listing endpoint with page=-1."""
     parts = urlsplit(url)
     query = [(k, v) for k, v in parse_qsl(parts.query) if k != 'page'] + [('page', '-1')]
     with urlopen(urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), '')), timeout=2) as resp:

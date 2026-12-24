@@ -58,6 +58,9 @@ def make_xds_discovery_handler(controller):
             except (ValueError, UnicodeError) as exc:
                 self._reply_json(400, {'error': str(exc)})
                 return
+            # LOCAL-ONLY PATH, STEP 5: every Envoy POSTs here once per second (refresh_delay: 1s in envoy-ingress.yaml):
+            # /v3/discovery:routes asks for its route (route-gnb-N), /v3/discovery:endpoints for its Pod lists (local-gnb-N ...).
+            # The request body holds the version Envoy already has; the reply is 304 (no change) or 200 with the new resources.
             if self.path == '/v3/discovery:routes':
                 status, payload = controller.handle_rds(body)
                 self._reply_json(status, payload)

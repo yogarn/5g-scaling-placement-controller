@@ -12,7 +12,6 @@ import (
 	"time"
 )
 
-// Prometheus queries /api/v1/query and enforces freshness and completeness invariants.
 type Prometheus struct {
 	BaseURL string
 	MaxAge  float64
@@ -40,7 +39,6 @@ type promResponse struct {
 	} `json:"data"`
 }
 
-// Sample holds a labeled instant vector reading.
 type Sample struct {
 	Metric map[string]string
 	Value  float64
@@ -58,7 +56,6 @@ func parseSampleValue(raw any) (float64, error) {
 	return v, nil
 }
 
-// Vector executes an instant query and checks staleness against MaxAge.
 func (p *Prometheus) Vector(ctx context.Context, expr string) ([]Sample, error) {
 	endpoint := p.BaseURL + "/api/v1/query?query=" + url.QueryEscape(expr)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
@@ -99,7 +96,6 @@ func (p *Prometheus) Vector(ctx context.Context, expr string) ([]Sample, error) 
 	return samples, nil
 }
 
-// PerNode validates a 1:1 node-labeled vector covering all expected nodes.
 func (p *Prometheus) PerNode(ctx context.Context, expr string, expectedNodes []string) (map[string]float64, error) {
 	samples, err := p.Vector(ctx, expr)
 	if err != nil {
@@ -173,11 +169,6 @@ func (p *Prometheus) queryOptionalVector(ctx context.Context, expr string, expec
 	return values, nil
 }
 
-// PerNodeOptional executes instant queries for expectedNodes: valueExpr for the metric values
-// and ageExpr (e.g. `time() - timestamp(<selector>)`) for real sample ages in seconds.
-// A node is marked fresh only when present in both queries with age <= maxAgeSeconds.
-// Missing or stale nodes are omitted from fresh instead of failing, and nodes outside
-// expectedNodes (such as core nodes) are ignored.
 func (p *Prometheus) PerNodeOptional(ctx context.Context, valueExpr, ageExpr string, expectedNodes []string, maxAgeSeconds float64) (map[string]float64, map[string]bool, error) {
 	expected := make(map[string]bool, len(expectedNodes))
 	for _, n := range expectedNodes {

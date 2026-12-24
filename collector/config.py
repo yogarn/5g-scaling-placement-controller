@@ -1,4 +1,3 @@
-"""Configuration loading and defaults for the UE observation collector."""
 import ipaddress
 
 import yaml
@@ -38,7 +37,6 @@ def _normalize_upf_nodes(upf_nodes) -> dict[str, str]:
 
 
 def validate_settings(settings: dict) -> dict:
-    """Apply defaults and normalize UPF IP keys for repo-authored collector config."""
     settings.setdefault('placement_window_seconds', DEFAULT_SETTINGS['placement_window_seconds'])
     settings.setdefault('offload_window_seconds', settings['window_seconds'])
     settings.setdefault('offload_stale_seconds', DEFAULT_SETTINGS['offload_stale_seconds'])

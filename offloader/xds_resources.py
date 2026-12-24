@@ -27,6 +27,9 @@ def _response_headers(site: str, route_label: str, version: str, traffic_class: 
     return [{'header': {'key': k, 'value': v}, 'append_action': 'OVERWRITE_IF_EXISTS_OR_ADD'} for k, v in pairs]
 
 
+# LOCAL-ONLY PATH, STEP 7: the route Envoy receives. User requests (the last route, prefix '/') go to the
+# cluster local_backend while the site is LOCAL, with a 10 s timeout and no retry. The two routes above it only
+# serve health probes sent by the runner (marked with x-mec-preflight or x-mec-probe headers).
 def build_route_configuration(site: str, route: str, version: str, *, route_timeout: str = '10s') -> dict:
     """Build an Envoy v3 RouteConfiguration for one site with explicit headers and zero retries."""
     if route.upper() == 'SPREAD':
@@ -78,6 +81,7 @@ def build_invalid_route_configuration(site: str) -> dict:
     }
 
 
+# LOCAL-ONLY PATH, STEP 7: the Pod list Envoy receives: one entry per Pod IP and port 5000, no duplicates.
 def build_cluster_load_assignment(service_name: str, endpoints: list[tuple]) -> dict:
     """Build an Envoy v3 ClusterLoadAssignment pinned to explicit Pod IPs (optionally weighted)."""
     seen: set[tuple[str, int]] = set()

@@ -139,6 +139,7 @@ class VerticalOffloadController:
 
     def poll_once(self) -> list[dict]:
         """Run one 1 Hz tick: discover endpoints, fetch collector snapshot, evaluate, push xDS."""
+        # LOCAL-ONLY PATH, STEP 2: read the Pods from the Kubernetes API and store the ready ones per node (k8s.py, xds.py).
         local_counts, core_count = self._discover_ready_counts()
         snapshot, collector_error = None, None
         try:
@@ -148,6 +149,8 @@ class VerticalOffloadController:
 
         with self.lock:
             events = self.policy.evaluate(self.clock(), snapshot, local_counts, core_count, collector_error=collector_error)
+            # LOCAL-ONLY PATH, STEP 4: copy the route chosen by the policy into the xDS state. In local-only mode the policy
+            # always answers LOCAL (policy.py, transitions.apply_local_only), so this keeps every site on local_backend.
             for site, state in self.policy.states.items():
                 self.xds.set_site_route(site, state.desired_route)
                 self.xds.set_site_retreat_level(site, state.retreat_level)
@@ -205,6 +208,8 @@ def main(argv=None):
         discoverer=discoverer, events_log_path=raw.get('events_log_path'),
         route_timeout=raw.get('envoy_route_timeout', '10s'),
     )
+    # LOCAL-ONLY PATH, STEP 1: start two HTTP servers. Port 8085 answers Envoy's xDS polls (read only, no token);
+    # port 8086 is the admin API used only by the experiment runner (mode, reset, status).
     xds_server = start_xds_server(controller, host=raw.get('listen_host', '0.0.0.0'), port=int(raw.get('listen_port', 8085)))
     token = _resolve_admin_token(raw)
     admin_server = start_admin_server(controller, token, host=raw.get('admin_host', '0.0.0.0'), port=int(raw.get('admin_port', 8086)))
@@ -216,6 +221,8 @@ def main(argv=None):
     try:
         while not stop_event.is_set():
             tick = time.monotonic()
+            # LOCAL-ONLY PATH, STEP 1: once per second (poll_interval_seconds in config.yaml) refresh the Pod lists and routes.
+            # Nothing is sent to Envoy here: the new lists are only stored, and Envoy fetches them itself (STEP 5).
             controller.poll_once()
             stop_event.wait(max(0.05, policy_cfg.poll_interval_seconds - (time.monotonic() - tick)))
     finally:

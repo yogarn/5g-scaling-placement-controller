@@ -15,7 +15,6 @@ import (
 	"github.com/yogarn/5g-kubernetes-mec-controller/placement/internal/policy"
 )
 
-// ReconcileDescheduler evicts at most one bound Pod with positive delta via policy/v1 Eviction API.
 func (c *Controller) ReconcileDescheduler(ctx context.Context) (*policy.DescheduleCandidate, error) {
 	return c.reconcileDescheduler(ctx, true)
 }
@@ -27,24 +26,31 @@ func (c *Controller) descheduleIntervalDue(now time.Time) bool {
 }
 
 func (c *Controller) settledActivePods(dep *appsv1.Deployment, pods []*corev1.Pod) ([]*corev1.Pod, bool) {
+	// baca target replika skrg brp
 	replicas := int32(1)
 	if dep.Spec.Replicas != nil {
 		replicas = *dep.Spec.Replicas
 	}
 	activePods := make([]*corev1.Pod, 0, len(pods))
 	terminating, ready, anyUnbound := 0, 0, false
+	// cek setiap pod
 	for _, pod := range pods {
+		// yg lagi terminating ga dicek (ga aktif)
 		if pod.DeletionTimestamp != nil {
 			terminating++
 			continue
 		}
+		// kalau masih ada pods yg pakai scheduler di luar scheduler ini
+		// something must be so wrong, abort
 		if pod.Spec.SchedulerName != c.Settings.SchedulerName {
 			return nil, false
 		}
+		// masukin ke daftar pod aktif (belum tentu ready)
 		activePods = append(activePods, pod)
 		if pod.Spec.NodeName == "" {
 			anyUnbound = true
 		}
+		// hitung yg udah ready (readiness probe berhasil)
 		if isPodReady(pod) {
 			ready++
 		}
@@ -52,6 +58,12 @@ func (c *Controller) settledActivePods(dep *appsv1.Deployment, pods []*corev1.Po
 	c.mu.Lock()
 	inFlight := len(c.inFlightBindings)
 	c.mu.Unlock()
+	// cek kondisi stabil atau ga
+	// kalau replica < 1; abort
+	// kalau pod aktif ga sama dgn target replika (hpa baru ubah target, pod nya blm dibuat/dihapus); abort
+	// kalau masih ada yg proses binding; abort
+	// kalau ada pod yg blm punya node; abort
+	// kalau pod ready ga sama dgn target replika (container msh nyala atau crash); abort
 	if replicas < 1 || int32(len(activePods)) != replicas || inFlight > 0 || anyUnbound || int32(ready) != replicas {
 		c.Logger.Printf("descheduler deferred reason=pods-not-settled replicas=%d active=%d terminating=%d ready=%d in_flight=%d",
 			replicas, len(activePods), terminating, ready, inFlight)
@@ -60,6 +72,8 @@ func (c *Controller) settledActivePods(dep *appsv1.Deployment, pods []*corev1.Po
 	return activePods, true
 }
 
+// counts = pod dinamis per node (r_n), buat hitung skor
+// podsByNode = daftar pod per node, buat pilih yg dikeluarin
 func (c *Controller) groupPodsByNode(activePods []*corev1.Pod) (map[string]int, map[string][]*corev1.Pod) {
 	counts := make(map[string]int, len(c.Settings.EligibleNodes))
 	podsByNode := make(map[string][]*corev1.Pod, len(c.Settings.EligibleNodes))
@@ -93,15 +107,20 @@ func deploymentRequests(dep *appsv1.Deployment) (map[string]float64, error) {
 }
 
 func (c *Controller) evictVictim(ctx context.Context, victim *corev1.Pod, candidate *policy.DescheduleCandidate) (*policy.DescheduleCandidate, error) {
+	// buat permintaan eviction
 	eviction := &policyv1.Eviction{
 		ObjectMeta: metav1.ObjectMeta{Name: victim.Name, Namespace: c.Namespace},
 	}
+	// fire ke kubernetes api
+	// kalau error, try again later
 	if err := c.Client.CoreV1().Pods(c.Namespace).EvictV1(ctx, eviction); err != nil {
+		// error kube, misal karena minimum pods
 		if apierrors.IsTooManyRequests(err) {
 			c.Logger.Printf("descheduler eviction rejected reason=pdb-or-rate-limit pod=%s source=%s candidate_dest=%s delta=%.6f",
 				victim.Name, candidate.Source, candidate.Destination, candidate.Delta)
 			return nil, nil
 		}
+		// pod udah ilang atau berubah
 		if apierrors.IsNotFound(err) || apierrors.IsConflict(err) {
 			c.Logger.Printf("descheduler eviction skipped reason=conflict-or-not-found pod=%s source=%s err=%v",
 				victim.Name, candidate.Source, err)
@@ -110,6 +129,7 @@ func (c *Controller) evictVictim(ctx context.Context, victim *corev1.Pod, candid
 		c.Logger.Printf("descheduler eviction failed pod=%s source=%s err=%v", victim.Name, candidate.Source, err)
 		return nil, err
 	}
+	// berhasil, record log
 	c.Logger.Printf("descheduler evicted pod=%s source=%s candidate_dest=%s delta=%.6f source_score=%.6f destination_score=%.6f",
 		victim.Name, candidate.Source, candidate.Destination, candidate.Delta, candidate.SourceScore, candidate.DestinationScore)
 	return candidate, nil
@@ -120,6 +140,7 @@ func (c *Controller) reconcileDescheduler(ctx context.Context, enforceInterval b
 	if enforceInterval && !c.descheduleIntervalDue(now) {
 		return nil, nil
 	}
+	// ambil deployment
 	dep, err := c.Client.AppsV1().Deployments(c.Namespace).Get(ctx, c.Name, metav1.GetOptions{})
 	if err != nil {
 		if apierrors.IsNotFound(err) {
@@ -127,9 +148,12 @@ func (c *Controller) reconcileDescheduler(ctx context.Context, enforceInterval b
 		}
 		return nil, err
 	}
+	// cek deployment schedulernya pakai apa
+	// ensure pakai scheduler ini
 	if dep.Spec.Template.Spec.SchedulerName != c.Settings.SchedulerName {
 		return nil, nil
 	}
+	// get all pods; filter pods yang workload aja sesuai dgn deployment
 	allPods, err := c.listAllPods(ctx)
 	if err != nil {
 		return nil, err
@@ -138,6 +162,7 @@ func (c *Controller) reconcileDescheduler(ctx context.Context, enforceInterval b
 	if err != nil {
 		return nil, err
 	}
+	// pastiin pod nya udah stable
 	activePods, settled := c.settledActivePods(dep, pods)
 	if !settled {
 		return nil, nil
@@ -150,17 +175,22 @@ func (c *Controller) reconcileDescheduler(ctx context.Context, enforceInterval b
 	if err != nil {
 		return nil, err
 	}
+	// ambil snapshot status setiap node
 	nodes, kNodes, err := c.nodesSnapshot(ctx, allPods, nil)
 	if err != nil {
 		return nil, err
 	}
+	// cek node mana aja yg dibolehin
+	// kalau pakai unsupported flag spt topologySpreadConstraints, throw error
 	allowed, err := allowedNodesForSpec(dep.Spec.Template.Spec, kNodes)
 	if err != nil {
 		c.Logger.Printf("descheduler skipped reason=unsupported-constraints err=%v", err)
 		return nil, err
 	}
+	// compute pod counts per node juga
 	counts, podsByNode := c.groupPodsByNode(activePods)
 	policyStarted := time.Now()
+	// cari candidate untuk deschedule pod
 	candidate, err := policy.SelectDescheduleCandidate(
 		nodes, reqs, counts, c.Settings.CPUSaturation, c.Settings.QMin, c.Settings.MinImprovement, allowed,
 	)
@@ -171,6 +201,9 @@ func (c *Controller) reconcileDescheduler(ctx context.Context, enforceInterval b
 		}
 		return nil, err
 	}
+	// pilih 1 pod untuk dievict
+	// urutin by pod name
+	// karena pod nya stateless, no matter which one got evicted
 	victims := podsByNode[candidate.Source]
 	sort.Slice(victims, func(i, j int) bool { return victims[i].Name < victims[j].Name })
 	return c.evictVictim(ctx, victims[0], candidate)

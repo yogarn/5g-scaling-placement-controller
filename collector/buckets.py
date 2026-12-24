@@ -1,4 +1,3 @@
-"""Per-site bucket aggregation for /offload/snapshot and /sessions responses."""
 from collections import Counter
 import math
 
@@ -6,7 +5,6 @@ from collector.config import VALID_ROUTES, VALID_SITES
 
 
 def summarize_bucket(records: list[tuple], now: float, stale_after: float) -> dict:
-    """Compute p90, attempt/error/timeout counts, and freshness for one sample bucket."""
     if not records:
         return {
             'status': 'empty', 'p90_ms': None, 'attempts': 0, 'successes': 0,
@@ -42,7 +40,6 @@ def summarize_bucket(records: list[tuple], now: float, stale_after: float) -> di
 
 def build_offload_snapshot(user_samples: list[tuple], probe_samples: list[tuple],
                            now: float, wall_now: float, settings: dict) -> dict:
-    """Build the JSON payload for GET /offload/snapshot across all sites and route buckets."""
     stale_after = settings['offload_stale_seconds']
     sites = {}
     for site in VALID_SITES:
@@ -75,7 +72,6 @@ def build_offload_snapshot(user_samples: list[tuple], probe_samples: list[tuple]
 
 
 def build_sessions_snapshot(counts: Counter, mapping_time: float | None, now: float, settings: dict) -> dict:
-    """Build the JSON payload for GET /sessions."""
     active_sessions = {node: counts[node] for node in settings['gnb_nodes'].values()}
     age = None if mapping_time is None else max(0.0, now - mapping_time)
     return {

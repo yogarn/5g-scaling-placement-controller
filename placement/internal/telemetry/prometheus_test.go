@@ -8,10 +8,10 @@ import (
 	"testing"
 )
 
+// data request yg umurnya lebih dari 15 detik dianggap stale
 func TestPerNodeOptionalFreshnessFromAgeQuery(t *testing.T) {
-	// Realistic Prometheus instant query responses: value[0] is ALWAYS the query evaluation
-	// timestamp (now), even for stale samples. Real sample age comes from the second query
-	// `time() - timestamp(<selector>)`.
+	// waktu di jawaban prometheus itu waktu query nya, bukan umur datanya
+	// makanya umur data dicek pakai query kedua (ageQuery)
 	const (
 		evalTime   = 1796834971.398
 		valueQuery = `ue_request_upf_placement_window_attempts{job="ue-telemetry-placement",node=~"gnb1|gnb-2|gnb-3"} / 5`
@@ -19,6 +19,7 @@ func TestPerNodeOptionalFreshnessFromAgeQuery(t *testing.T) {
 	)
 
 	var valueResult, ageResult []map[string]any
+	// server prometheus tiruan, jawabannya tergantung query yg dikirim
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query().Get("query")
 		var res []map[string]any
@@ -44,12 +45,14 @@ func TestPerNodeOptionalFreshnessFromAgeQuery(t *testing.T) {
 	prom := NewPrometheus(srv.URL, 30)
 	prom.Now = func() float64 { return evalTime }
 
+	// kasus 1: gnb-1 masih fresh, gnb-2 umurnya 60 detik, gnb-3 ga ada di query umur
+	// core ikut muncul di data, tapi harus diabaikan
 	t.Run("60s_old_sample_is_stale_despite_recent_eval_timestamp_and_core_ignored", func(t *testing.T) {
 		valueResult = []map[string]any{
 			{"metric": map[string]string{"node": "gnb1"}, "value": []any{evalTime, "80"}},
-			{"metric": map[string]string{"node": "gnb-2"}, "value": []any{evalTime, "10"}},  // evalTime == now, but 60s old
-			{"metric": map[string]string{"node": "gnb-3"}, "value": []any{evalTime, "10"}},  // missing from age query
-			{"metric": map[string]string{"node": "core-5g"}, "value": []any{evalTime, "0"}}, // core ignored
+			{"metric": map[string]string{"node": "gnb-2"}, "value": []any{evalTime, "10"}},
+			{"metric": map[string]string{"node": "gnb-3"}, "value": []any{evalTime, "10"}},
+			{"metric": map[string]string{"node": "core-5g"}, "value": []any{evalTime, "0"}},
 		}
 		ageResult = []map[string]any{
 			{"metric": map[string]string{"node": "gnb1"}, "value": []any{evalTime, "0.252"}},
@@ -74,6 +77,7 @@ func TestPerNodeOptionalFreshnessFromAgeQuery(t *testing.T) {
 		}
 	})
 
+	// kasus 2: gnb-2 punya umur tapi ga ada nilainya, jadi ga fresh
 	t.Run("missing_from_value_query_is_not_fresh", func(t *testing.T) {
 		valueResult = []map[string]any{
 			{"metric": map[string]string{"node": "gnb1"}, "value": []any{evalTime, "10"}},
@@ -91,6 +95,7 @@ func TestPerNodeOptionalFreshnessFromAgeQuery(t *testing.T) {
 		}
 	})
 
+	// kasus 3: belum ada request sama sekali, hasilnya kosong tapi ga error
 	t.Run("empty_vectors_before_traffic_return_empty_without_error", func(t *testing.T) {
 		valueResult = []map[string]any{}
 		ageResult = []map[string]any{}

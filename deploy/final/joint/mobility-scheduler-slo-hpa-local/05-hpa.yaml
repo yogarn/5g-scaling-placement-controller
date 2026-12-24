@@ -4,26 +4,34 @@ metadata:
   name: mec-placement-pedestrian-detection-proposed
   namespace: services
 spec:
+  # deployment yg jumlah pod nya diatur, cuma pod dinamis
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
     name: mec-placement-pedestrian-detection
+  # total maksimal 18 pod, 3 nya pod statis, jadi pod dinamis maksimal 15
   minReplicas: 1
   maxReplicas: 15
   metrics:
   - type: External
     external:
       metric:
+        # p90 - L0, dihitung di prometheus adapter
         name: ue_p90_excess_latency_60ms_seconds
         selector:
           matchLabels:
             job: ue-telemetry
       target:
+        # target 120ms (80% dari slo 150ms) - L0 60ms = 60ms
+        # pod baru = pod sekarang x metrik / target, dibulatkan ke atas
         type: Value
         value: 60m
   behavior:
+    # naik langsung tanpa nunggu, biar cepat respon pas beban naik
     scaleUp:
       stabilizationWindowSeconds: 0
+    # turun pakai nilai tertinggi 60 detik terakhir, maksimal 1 pod per 15 detik
+    # biar ga buru buru ngurangin pod
     scaleDown:
       stabilizationWindowSeconds: 60
       policies:

@@ -15,7 +15,6 @@ import (
 	"github.com/yogarn/5g-kubernetes-mec-controller/placement/internal/config"
 )
 
-// TelemetrySource abstracts Prometheus per-node instant vector queries.
 type TelemetrySource interface {
 	PerNode(ctx context.Context, expr string, expectedNodes []string) (map[string]float64, error)
 	PerNodeOptional(ctx context.Context, valueExpr, ageExpr string, expectedNodes []string, maxAgeSeconds float64) (map[string]float64, map[string]bool, error)
@@ -26,14 +25,11 @@ type inFlightBinding struct {
 	requests map[string]float64
 }
 
-// BoundPodResult records a Pod -> Node binding executed by ReconcileScheduler.
 type BoundPodResult struct {
 	Pod  string
 	Node string
 }
 
-// Controller implements the Kubernetes-native Scheduler (Pod Binding API)
-// and Descheduler (policy/v1 Eviction API) for a single Deployment workload.
 type Controller struct {
 	Settings   *config.Settings
 	Client     kubernetes.Interface
@@ -72,16 +68,21 @@ func (c *Controller) clearInFlight(uid string) {
 	c.mu.Unlock()
 }
 
+// monitor perubahan pod
 func (c *Controller) startPodInformer(ctx context.Context, enqueue func()) error {
+	// monitor perubahan dari daftar pod
 	resync := time.Duration(c.Settings.SchedulerIntervalSeconds * float64(time.Second))
 	factory := informers.NewSharedInformerFactoryWithOptions(c.Client, resync, informers.WithNamespace(c.Namespace))
 	podInformer := factory.Core().V1().Pods().Informer()
 	_, err := podInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
+		// kalau ada penambahan pod, schedule
 		AddFunc: func(obj any) {
 			if pod, ok := obj.(*corev1.Pod); ok && pod.Spec.SchedulerName == c.Settings.SchedulerName {
 				enqueue()
 			}
 		},
+		// kalau ada pod yang berubah: hapus temporary record kalau udah punya node, lalu schedule
+		// utamanya untuk cleanup aja
 		UpdateFunc: func(_, newObj any) {
 			if pod, ok := newObj.(*corev1.Pod); ok && pod.Spec.SchedulerName == c.Settings.SchedulerName {
 				if pod.Spec.NodeName != "" {
@@ -90,6 +91,8 @@ func (c *Controller) startPodInformer(ctx context.Context, enqueue func()) error
 				enqueue()
 			}
 		},
+		// kalau ada pod yang dihapus, hapus temporary record, schedule
+		// utamanya untuk cleanup aja
 		DeleteFunc: func(obj any) {
 			if pod, ok := obj.(*corev1.Pod); ok {
 				c.clearInFlight(string(pod.UID))
@@ -107,7 +110,7 @@ func (c *Controller) startPodInformer(ctx context.Context, enqueue func()) error
 	return nil
 }
 
-// Run starts the Pod Informer and periodic scheduler/descheduler loops until ctx is cancelled.
+// START so it begins
 func (c *Controller) Run(ctx context.Context) error {
 	trigger := make(chan struct{}, 1)
 	enqueue := func() {
@@ -116,15 +119,19 @@ func (c *Controller) Run(ctx context.Context) error {
 		default:
 		}
 	}
+	// trigger kalau ada update pod
 	if err := c.startPodInformer(ctx, enqueue); err != nil {
 		return err
 	}
+	// initial trigger start
 	enqueue()
 
+	// periodical check 1s scheduler
 	schedInterval := max(100*time.Millisecond, time.Duration(c.Settings.SchedulerIntervalSeconds*float64(time.Second)))
 	schedTicker := time.NewTicker(schedInterval)
 	defer schedTicker.Stop()
 
+	// periodical check 30s descheduler
 	deschedInterval := max(time.Second, time.Duration(c.Settings.DescheduleIntervalSeconds*float64(time.Second)))
 	deschedTicker := time.NewTicker(deschedInterval)
 	defer deschedTicker.Stop()
@@ -133,14 +140,17 @@ func (c *Controller) Run(ctx context.Context) error {
 		select {
 		case <-ctx.Done():
 			return nil
+		// in case kena trigger informer
 		case <-trigger:
 			if _, err := c.ReconcileScheduler(ctx); err != nil {
 				c.Logger.Printf("scheduler error: %v", err)
 			}
+		// setiap periodical check scheduler
 		case <-schedTicker.C:
 			if _, err := c.ReconcileScheduler(ctx); err != nil {
 				c.Logger.Printf("scheduler error: %v", err)
 			}
+		// setiap periodical check descheduler
 		case <-deschedTicker.C:
 			if _, err := c.reconcileDescheduler(ctx, false); err != nil {
 				c.Logger.Printf("descheduler error: %v", err)

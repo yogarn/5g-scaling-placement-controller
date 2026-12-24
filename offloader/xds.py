@@ -56,6 +56,8 @@ class XdsState:
     def _spread_count_locked(self) -> int:
         return sum(1 for r in self._site_routes.values() if r == 'SPREAD')
 
+    # LOCAL-ONLY PATH, STEP 3: one EDS list per name. 'local-gnb-1' = ready Pods on gnb1 only, and so on. The
+    # 'core-5g' and 'spread-gnb-N' lists belong to vertical offloading; Envoy never routes to them in local-only mode.
     def _build_eds_map_locked(self) -> dict[str, list[tuple]]:
         k = self._spread_count_locked()
         core_sorted = sorted(set(self._core_endpoints))
@@ -70,6 +72,8 @@ class XdsState:
             eds_map[spread_eds_service_name(site)] = sorted(spread_eps)
         return eds_map
 
+    # LOCAL-ONLY PATH, STEP 3: the version number goes up only when a list really changed (a Pod became ready or
+    # disappeared). Envoy compares this version with the one it holds (STEP 6).
     def _refresh_eds_locked(self):
         new_map = self._build_eds_map_locked()
         if new_map != self._eds_endpoints:
@@ -132,6 +136,7 @@ class XdsState:
             self._refresh_eds_locked()
         return versions
 
+    # LOCAL-ONLY PATH, STEP 3: keep the newest Pod list per site in memory and rebuild the EDS lists from it.
     def update_endpoints(self, local_by_site: dict[str, list[tuple[str, int]]], core_endpoints: list[tuple[str, int]]):
         with self.lock:
             self._local_endpoints = {site: sorted(set(local_by_site.get(site, []))) for site in SITES}
@@ -171,6 +176,8 @@ class XdsState:
             'nonce': f'{site}-{current_version}', 'resources': [resource],
         }
 
+    # LOCAL-ONLY PATH, STEP 6: answer a route poll the same way. The site is read from resource_names (route-gnb-N)
+    # or from Envoy's node id (envoy-gnb-N).
     def handle_rds(self, req: dict, *, on_ack=None, on_nack=None) -> tuple[int, dict | None]:
         site = self._site_from_rds_request(req)
         if site is None:
@@ -201,6 +208,9 @@ class XdsState:
             on_ack(site, acked_route, client_version, now)
         return status, body
 
+    # LOCAL-ONLY PATH, STEP 6: answer an EDS poll. error_detail in the request = Envoy rejected the last list (NACK);
+    # a version equal to ours = Envoy is up to date (304); otherwise send every requested list with our version (200).
+    # When Envoy sends back the version we gave it, that counts as its acknowledgement (ACK).
     def handle_eds(self, req: dict, *, on_ack=None, on_nack=None) -> tuple[int, dict | None]:
         client_version = str(req.get('version_info') or '')
         names = req.get('resource_names') or []

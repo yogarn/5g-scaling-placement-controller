@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Run fixed-rate UE traffic with journalled UERANSIM sessions."""
 import argparse
 import hashlib
 import json
@@ -59,7 +58,6 @@ def run_fixed_rate_phase(
     wait_fn=None,
     safety_in_flight_limit=SAFETY_ABORT_IN_FLIGHT_PER_UE,
 ):
-    """Run one phase with deterministic staggered fixed-rate arrivals per UE."""
     if cancelled is None:
         cancelled = threading.Event()
     if wait_fn is None:
@@ -185,7 +183,6 @@ def run_fixed_rate_phase(
 
 
 def probe_registered_service_paths(site_groups, urls, timeout, count=5):
-    """Probe the actual NodePort /health service path from registered lifecycle-owned UEs."""
     results = {}
     for group, ues in site_groups:
         if not ues:

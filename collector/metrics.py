@@ -1,15 +1,13 @@
-"""Prometheus text-format metric renderers for /metrics and /metrics/placement."""
 from collections import Counter
 import math
 
 from collector.config import VALID_SITES
 
-# Failed attempts count as the 10 s request timeout in the attempt p90 (the failure penalty).
 FAILURE_PENALTY_SECONDS = 10.0
 
-
+# ini buat rendernya yang prometheus scrape ready
+# ini buat data placement scheduler atau porsi requests per site/upf
 def render_placement_metrics(recent: list[tuple], settings: dict) -> str:
-    """Render lightweight per-gNB and per-UPF attempt counts for /metrics/placement."""
     gnb_counts = Counter(gnb_node for gnb_node, _ in recent)
     upf_counts = Counter(upf_node for _, upf_node in recent)
     lines = ['# TYPE ue_request_node_placement_window_attempts gauge']
@@ -51,11 +49,12 @@ def _add_prometheus_types(lines: list[str]) -> str:
         typed.append(line)
     return '\n'.join(typed) + '\n'
 
-
+# ini buat render metrics p90
+# prometheus scrape ready juga
+# yang ini untuk hpa
 def render_metrics(samples: list[tuple], *, ingested: int, rejected: int, overflow: int,
                    probe_ingested: int, mapping_time: float | None, session_counts: Counter,
                    now: float, settings: dict, offload_snap: dict) -> str:
-    """Render full Prometheus metrics for GET /metrics."""
     successes = sorted(row[1] for row in samples if row[2])
     lines = [
         f'ue_request_window_attempts {len(samples)}',
@@ -67,11 +66,13 @@ def render_metrics(samples: list[tuple], *, ingested: int, rejected: int, overfl
         f'ue_telemetry_overflow_evictions_total {overflow}',
         f'ue_telemetry_probe_ingested_total {probe_ingested}',
     ]
+    # ini cuma buat monitoring aja, ga dipake di evaluasi hpa
     if successes:
         lines.append(f'ue_request_duration_p90_seconds {successes[math.ceil(0.9 * len(successes)) - 1]}')
+    # yang dipakai yg full, success or not
     if samples:
-        # A failed attempt counts as the failure penalty (the request timeout), not its measured duration:
-        # a fast failure (for example HTTP 503) must raise p90 instead of lowering it.
+        # row[1] = waktu respons, row[2] = berhasil atau ga
+        # yg gagal dihitung 10 detik, biar p90 nya naik, bukan malah kelihatan cepet
         durations = sorted(row[1] if row[2] else FAILURE_PENALTY_SECONDS for row in samples)
         lines.append(f'ue_request_attempt_duration_p90_seconds {durations[math.ceil(0.9 * len(durations)) - 1]}')
     counts = Counter(row[3] for row in samples)

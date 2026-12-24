@@ -1,4 +1,3 @@
-"""Source-bound, best-effort per-attempt telemetry delivery."""
 import http.client
 import json
 import queue
@@ -102,7 +101,6 @@ class TelemetryPublisher:
                         with self.lock:
                             self.delivered += 1
                 except (OSError, http.client.HTTPException, ValueError) as exc:
-                    # A lost response may follow a successful ingest. Reconnect on the next item.
                     conn.close()
                     self._drop(type(exc).__name__)
                 finally:
@@ -134,7 +132,6 @@ class TelemetryPublisher:
                     break
                 self._drop('drain deadline')
                 pending.task_done()
-        # An in-flight socket has a two-second timeout. Wait for it before UE routes disappear.
         for thread in self.threads:
             thread.join()
         print(f'telemetry: delivered={self.delivered} dropped={self.dropped}', file=sys.stderr)

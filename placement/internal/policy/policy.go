@@ -10,7 +10,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-// Node holds snapshot capacity, allocated resources, and telemetry for placement scoring.
 type Node struct {
 	Name           string
 	Capacity       map[string]float64
@@ -37,7 +36,8 @@ func cloneNodeWithDelta(node Node, requests map[string]float64) Node {
 	return node
 }
 
-// AddNodeAllocation returns a new slice with requests added to nodeName's allocated resources.
+// tambah cpu dan ram yg dipesan di satu node
+// ini di salinan aja, data aslinya ga berubah
 func AddNodeAllocation(nodes []Node, nodeName string, requests map[string]float64) []Node {
 	out := make([]Node, len(nodes))
 	for i, n := range nodes {
@@ -50,7 +50,8 @@ func AddNodeAllocation(nodes []Node, nodeName string, requests map[string]float6
 	return out
 }
 
-// SubtractNodeAllocation returns a new slice with requests subtracted from nodeName's allocated resources.
+// kebalikannya: kurangi cpu dan ram yg dipesan di satu node
+// dipakai descheduler buat simulasi pod dikeluarin
 func SubtractNodeAllocation(nodes []Node, nodeName string, requests map[string]float64) []Node {
 	neg := make(map[string]float64, len(requests))
 	for k, v := range requests {
@@ -67,15 +68,11 @@ func freeCPU(n Node) float64 {
 	return n.Capacity["cpu"] - n.Allocated["cpu"]
 }
 
-// RankNodes computes traffic-only placement scores for eligible AN nodes:
-//
-//	S(i) = q_i/sum(q) - r_i/R
-//
-// Scores are populated for every node regardless of feasibility filters (Ready,
-// request headroom, CPU saturation guard, allowed).
-// When telemetry is invalid (sum(q) < qMin or any node lacks a fresh sample),
-// nodes are scored as -r_i/R.
+// dipakai scheduler dan descheduler
+// semua node diskor, krn descheduler butuh skor node asal walau node nya ga feasible
 func RankNodes(nodes []Node, requests map[string]float64, podCounts map[string]int, totalReplicas int, qMin float64) (map[string]float64, bool, error) {
+	// ini safety net aja
+	// return kalau ada angka yang ga masuk akal, cth: negatif
 	if len(nodes) == 0 || len(requests) == 0 {
 		return nil, false, fmt.Errorf("missing node or request data")
 	}
@@ -90,6 +87,7 @@ func RankNodes(nodes []Node, requests map[string]float64, podCounts map[string]i
 
 	totalArrival := 0.0
 	allFresh := true
+	// untuk tiap node
 	for _, n := range nodes {
 		if math.IsNaN(n.CPUUtilization) || math.IsInf(n.CPUUtilization, 0) || n.CPUUtilization < 0 || n.CPUUtilization > 1 {
 			return nil, false, fmt.Errorf("invalid CPU utilization for node %s", n.Name)
@@ -104,22 +102,31 @@ func RankNodes(nodes []Node, requests map[string]float64, podCounts map[string]i
 				}
 			}
 		}
+		// cek status fresh telemetry
+		// data terakhir tdk lebih dari 15 detik/stale
 		if !n.TelemetryFresh {
 			allFresh = false
 		}
+		// tambahkan total requests dari node skrg ke total keseluruahn requests
 		totalArrival += n.ArrivalRate
 	}
+	// another safety net
 	if math.IsNaN(totalArrival) || math.IsInf(totalArrival, 0) {
 		return nil, false, fmt.Errorf("invalid total arrival rate")
 	}
+	// safety biar ga membagi dengan nol (porsi pod)
 	if totalReplicas <= 0 {
 		return map[string]float64{}, false, nil
 	}
 
+	// syarat telemetry valid
+	// fresh dan minimal ada 1 rps secara total dari semua node
 	rTotal := float64(totalReplicas)
 	telemetryValid := allFresh && totalArrival >= qMin && totalArrival > 0
 
 	scores := make(map[string]float64, len(nodes))
+	// kalau telemetry invalid, score purely based on porsi pod aja
+	// sehingga ketika data requests tidak ada, ini akan meratakan pod ke semua node
 	if !telemetryValid {
 		for _, n := range nodes {
 			scores[n.Name] = -float64(podCounts[n.Name]) / rTotal
@@ -127,13 +134,15 @@ func RankNodes(nodes []Node, requests map[string]float64, podCounts map[string]i
 		return scores, false, nil
 	}
 
+	// fungsi scoring nya
+	// porsi requests di node tersebut, dikurangi dengan porsi pod nya
 	for _, n := range nodes {
 		scores[n.Name] = n.ArrivalRate/totalArrival - float64(podCounts[n.Name])/rTotal
 	}
 	return scores, true, nil
 }
 
-// pickBestNode selects the argmax node among candidates: highest score, then highest FreeCPU, then name ascending.
+// ambil skor tertinggi; kalau seri: sisa cpu terbesar, lalu urutan nama
 func pickBestNode(candidates []Node, scores map[string]float64) string {
 	bestName := ""
 	bestScore := math.Inf(-1)
@@ -155,28 +164,29 @@ func pickBestNode(candidates []Node, scores map[string]float64) string {
 	return bestName
 }
 
-// filterNodes keeps the nodes a Pod may be placed on: not excluded, allowed by the Pod's node
-// constraints, Ready, below the CPU saturation guard, and with enough free CPU and memory
-// (allocatable minus the requests already placed) for the Pod's requests.
 func filterNodes(nodes []Node, requests map[string]float64, saturation float64, exclude string, allowed map[string]bool) []Node {
 	feasible := make([]Node, 0, len(nodes))
 	for _, n := range nodes {
+		// kalau ga diizinkan manifest pod atau node ga Ready, skip
 		if n.Name == exclude || (allowed != nil && !allowed[n.Name]) || !n.Ready {
 			continue
 		}
+		// kalau udah saturated, skip
 		if n.CPUUtilization >= saturation {
 			continue
 		}
+		// kalau udah gapunya ruang untuk pod baru, skip
 		if !hasRoomFor(n, requests) {
 			continue
 		}
+		// kalau masih bisa, add ke feasible, lanjut scoring
 		feasible = append(feasible, n)
 	}
 	return feasible
 }
 
-// hasRoomFor reports whether every requested resource fits in the node's free capacity.
-// The 1e-9 tolerance absorbs floating-point rounding in the summed requests.
+// sisa = kapasitas node - yg udah dipesan (requests)
+// cpu dan ram dua duanya harus cukup
 func hasRoomFor(n Node, requests map[string]float64) bool {
 	for key, req := range requests {
 		free := n.Capacity[key] - n.Allocated[key]
@@ -187,7 +197,6 @@ func hasRoomFor(n Node, requests map[string]float64) bool {
 	return true
 }
 
-// scoresOf returns the scores of the given candidate nodes only.
 func scoresOf(candidates []Node, scores map[string]float64) map[string]float64 {
 	out := make(map[string]float64, len(candidates))
 	for _, n := range candidates {
@@ -198,43 +207,42 @@ func scoresOf(candidates []Node, scores map[string]float64) map[string]float64 {
 	return out
 }
 
-// pickFeasibleDestination filters the nodes first, then picks the highest-scored feasible node.
+// dari skor yg udah dihitung, cari yg feasible dan terbaik
 func pickFeasibleDestination(nodes []Node, scores map[string]float64, requests map[string]float64, saturation float64, exclude string, allowed map[string]bool) (string, map[string]float64) {
+	// eliminasi node yg ga layak, walaupun skor nya bagus (misal karena saturation)
 	candidates := filterNodes(nodes, requests, saturation, exclude, allowed)
 	candidateScores := scoresOf(candidates, scores)
 	if len(candidateScores) == 0 {
 		return "", candidateScores
 	}
+	// pilih skor terbaik
 	return pickBestNode(candidates, candidateScores), candidateScores
 }
 
-// ScoreCandidateNode places a Pending Pod in two stages, as the Kubernetes scheduler does:
-// filtering removes the nodes the Pod cannot use, then scoring ranks the remaining nodes.
-// The request share and replica share in each score are taken over all AN-MEC nodes.
+// ada dua tahap: filtering dan scoring
 func ScoreCandidateNode(nodes []Node, requests map[string]float64, podCounts map[string]int, totalReplicas int, saturation float64, qMin float64, exclude string, allowed map[string]bool) (string, map[string]float64, error) {
 	if math.IsNaN(saturation) || math.IsInf(saturation, 0) || saturation <= 0 || saturation > 1 {
 		return "", nil, fmt.Errorf("invalid cpu saturation")
 	}
-
-	// Stage 1: filtering.
+	// filtering
 	candidates := filterNodes(nodes, requests, saturation, exclude, allowed)
 	if len(candidates) == 0 {
 		return "", map[string]float64{}, nil
 	}
-
-	// Stage 2: scoring.
+	// scoring
 	scores, _, err := RankNodes(nodes, requests, podCounts, totalReplicas, qMin)
 	if err != nil {
 		return "", nil, err
 	}
+	// hanya consider nodes yg feasible saja untuk penentuan target
 	candidateScores := scoresOf(candidates, scores)
 	if len(candidateScores) == 0 {
 		return "", candidateScores, nil
 	}
+	// pilih dengan score tertinggi sbg target
 	return pickBestNode(candidates, candidateScores), candidateScores, nil
 }
 
-// DescheduleCandidate identifies the bound source node with maximum positive improvement delta.
 type DescheduleCandidate struct {
 	Source           string
 	Destination      string
@@ -243,9 +251,7 @@ type DescheduleCandidate struct {
 	DestinationScore float64
 }
 
-// SelectDescheduleCandidate predicts each source pod's replacement placement on a post-removal snapshot
-// (with the source pod's allocation subtracted and its count decremented while keeping R unchanged)
-// and returns the highest-delta eviction meeting minImprovement. Returns nil when telemetry is invalid.
+// kalau satu pod dikeluarin dari node skrg, bagusnya taruh mana?
 func SelectDescheduleCandidate(nodes []Node, requests map[string]float64, counts map[string]int, saturation float64, qMin, minImprovement float64, allowed map[string]bool) (*DescheduleCandidate, error) {
 	if math.IsNaN(saturation) || math.IsInf(saturation, 0) || saturation <= 0 || saturation > 1 {
 		return nil, fmt.Errorf("invalid cpu saturation")
@@ -253,6 +259,7 @@ func SelectDescheduleCandidate(nodes []Node, requests map[string]float64, counts
 	if !finiteNonNeg(minImprovement) {
 		return nil, fmt.Errorf("invalid min_improvement")
 	}
+	// siapin node yg punya pods
 	var occupied []string
 	totalPods := 0
 	for name, count := range counts {
@@ -261,8 +268,13 @@ func SelectDescheduleCandidate(nodes []Node, requests map[string]float64, counts
 			totalPods += count
 		}
 	}
+	// disort karena pembacaan map di go random bgt
 	sort.Strings(occupied)
 
+	// cek data dulu
+	// kalau data ga beres, skip
+	// beda dgn scheduler yg masih keep going dgn skor porsi pod
+	// kalau ga gini, setiap telemetry stale, descheduler akan sibuk meratakan pod
 	_, telemetryValid, err := RankNodes(nodes, requests, counts, totalPods, qMin)
 	if err != nil {
 		return nil, err
@@ -272,8 +284,10 @@ func SelectDescheduleCandidate(nodes []Node, requests map[string]float64, counts
 	}
 
 	var best *DescheduleCandidate
+	// loop untuk setiap node asal
 	for _, source := range occupied {
 		postCounts := make(map[string]int, len(counts))
+		// simulasikan dulu pod nya dikeluarin dari node skrg
 		for name, count := range counts {
 			if name == source {
 				count--
@@ -283,6 +297,8 @@ func SelectDescheduleCandidate(nodes []Node, requests map[string]float64, counts
 			}
 		}
 		placementNodes := SubtractNodeAllocation(nodes, source, requests)
+
+		// rank kembali semua node dgn posisi pod yang udah dikeluarkan
 		postRanked, postValid, err := RankNodes(placementNodes, requests, postCounts, totalPods, qMin)
 		if err != nil {
 			return nil, err
@@ -290,19 +306,23 @@ func SelectDescheduleCandidate(nodes []Node, requests map[string]float64, counts
 		if !postValid {
 			continue
 		}
+		// ambil skor node asal
 		sourceScore := math.Inf(-1)
 		if score, ok := postRanked[source]; ok {
 			sourceScore = score
 		}
+		// ambil skor node tujuan terbaik yg masih feasible
 		dest, _ := pickFeasibleDestination(placementNodes, postRanked, requests, saturation, "", allowed)
 		if dest == "" || dest == source {
 			continue
 		}
 		destScore := postRanked[dest]
+		// cek delta
 		delta := destScore - sourceScore
 		if delta < minImprovement {
 			continue
 		}
+		// update delta terbaik untuk semua node
 		if best == nil || delta > best.Delta ||
 			(delta == best.Delta && (source < best.Source || (source == best.Source && dest < best.Destination))) {
 			best = &DescheduleCandidate{
@@ -314,6 +334,8 @@ func SelectDescheduleCandidate(nodes []Node, requests map[string]float64, counts
 			}
 		}
 	}
+	// return best node asal -> node tujuan
+	// berdasarkan perbaikan/delta
 	return best, nil
 }
 
@@ -373,8 +395,6 @@ func toleratesTaint(tolerations []corev1.Toleration, taint corev1.Taint) bool {
 	return false
 }
 
-// PodFitsNodeConstraints verifies nodeSelector, required nodeAffinity, and taints/tolerations,
-// failing closed on unsupported hard constraints such as podAffinity, podAntiAffinity, or topologySpreadConstraints.
 func PodFitsNodeConstraints(spec corev1.PodSpec, node *corev1.Node) (bool, error) {
 	if node == nil {
 		return false, nil
@@ -400,7 +420,6 @@ func PodFitsNodeConstraints(spec corev1.PodSpec, node *corev1.Node) (bool, error
 			}
 			termMatched := false
 			for _, term := range terms {
-				// Kubernetes defines an empty NodeSelectorTerm as matching no nodes.
 				if len(term.MatchExpressions) == 0 && len(term.MatchFields) == 0 {
 					continue
 				}
@@ -452,7 +471,6 @@ func PodFitsNodeConstraints(spec corev1.PodSpec, node *corev1.Node) (bool, error
 	return true, nil
 }
 
-// PodRequests computes Kubernetes scheduler request accounting (container sum, max with init containers, plus overhead).
 func PodRequests(spec corev1.PodSpec) (map[string]float64, error) {
 	if spec.Resources != nil {
 		return nil, fmt.Errorf("pod-level resources are not supported for request accounting")
@@ -481,7 +499,6 @@ func PodRequests(spec corev1.PodSpec) (map[string]float64, error) {
 	return total, nil
 }
 
-// SelectorMatches evaluates a Deployment LabelSelector against Pod labels.
 func SelectorMatches(selector *metav1.LabelSelector, labels map[string]string) (bool, error) {
 	if selector == nil {
 		return false, nil

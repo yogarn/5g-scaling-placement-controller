@@ -9,6 +9,8 @@ from urllib.request import Request, urlopen
 from offloader.policy import DEFAULT_SITE_NODES, SITES
 
 
+# LOCAL-ONLY PATH, STEP 2: a Pod may receive requests only when it is Running, Ready, not being deleted and has an IP.
+# A new Pod therefore joins the list only after its readiness probe passes.
 def is_pod_ready(pod: dict) -> bool:
     """Return True iff the Pod is Running, Ready, not terminating, and has an IP."""
     meta = pod.get('metadata') or {}
@@ -51,6 +53,8 @@ def filter_pinned_endpoints(
         pod_ip = (pod.get('status') or {}).get('podIP')
         if not node_name or not pod_ip:
             continue
+        # LOCAL-ONLY PATH, STEP 2: this is the line that makes serving local. An application Pod goes into the list of the
+        # site whose node it runs on (gnb1 -> gnb-1, gnb-2 -> gnb-2, gnb-3 -> gnb-3), taken from the Pod's spec.nodeName.
         if app == edge_app_label and node_name in node_to_site:
             site = node_to_site[node_name]
             local_by_site[site].append((pod_ip, container_port))

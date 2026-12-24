@@ -1,4 +1,3 @@
-"""Remote side of the campaign runner; invoked over SSH, not manually."""
 import argparse
 from ipaddress import ip_address, ip_network
 import json

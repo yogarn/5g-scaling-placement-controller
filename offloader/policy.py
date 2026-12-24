@@ -259,6 +259,8 @@ class VerticalOffloadPolicy:
         if st.manual_override is not None:
             st.desired_route = st.manual_override
             return
+        # LOCAL-ONLY PATH, STEP 4: in local-only mode stop here: the site is kept on LOCAL and the offloading rules
+        # below (overload detection, SPREAD to core, retreat) are never evaluated.
         if self.config.mode == 'local-only':
             apply_local_only(self, st, now, events)
             return
